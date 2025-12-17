@@ -1,0 +1,4403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub Ultimate - Play, Compete, Achieve!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --snake: #4ade80;
+            --rps: #a855f7;
+            --number: #f59e0b;
+            --reaction: #06d6a0;
+            --whack: #ef4444;
+            --hangman: #8b5cf6;
+            --tetris: #3b82f6;
+            --minesweeper: #10b981;
+            --premium: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-size: 200% 200%;
+            animation: gradientBG 30s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Particle Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.5; }
+            25% { transform: translateY(-100px) translateX(100px) rotate(90deg); opacity: 0.8; }
+            50% { transform: translateY(-200px) translateX(-100px) rotate(180deg); opacity: 0.5; }
+            75% { transform: translateY(-100px) translateX(-200px) rotate(270deg); opacity: 0.8; }
+            100% { transform: translateY(0) translateX(0) rotate(360deg); opacity: 0.5; }
+        }
+        
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Top Navigation Bar */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--accent);
+            filter: drop-shadow(0 0 10px rgba(247, 37, 133, 0.7));
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .logo h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+        
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Player Profile */
+        .player-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .player-profile:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .player-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 3px solid var(--success);
+        }
+        
+        .player-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 3px;
+        }
+        
+        .player-info .level {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: var(--success);
+        }
+        
+        .xp-bar {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--success), #22c55e);
+            border-radius: 3px;
+        }
+        
+        /* Control Buttons */
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.5);
+        }
+        
+        .control-btn.active {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.7);
+        }
+        
+        /* Stats Badge */
+        .stats-badge {
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        /* Main Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            min-height: 800px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* Daily Challenge */
+        .daily-challenge {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.1));
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .daily-challenge h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .challenge-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .challenge-card h4 {
+            color: var(--light);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .challenge-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+        
+        .challenge-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            width: 70%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--warning), #fbbf24);
+            border-radius: 4px;
+        }
+        
+        .challenge-reward {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--warning);
+            font-weight: bold;
+        }
+        
+        /* Leaderboard Preview */
+        .leaderboard-preview {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .leaderboard-preview h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--success);
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .leaderboard-item.you {
+            background: rgba(76, 201, 240, 0.1);
+            border-left: 3px solid var(--success);
+        }
+        
+        .leaderboard-rank {
+            font-weight: bold;
+            color: var(--warning);
+            width: 25px;
+        }
+        
+        .leaderboard-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .leaderboard-info {
+            flex: 1;
+        }
+        
+        .leaderboard-name {
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+        
+        .leaderboard-score {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .game-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .game-card:hover::before {
+            left: 100%;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.3);
+        }
+        
+        .game-card.active {
+            background: rgba(67, 97, 238, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+        }
+        
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+        
+        .tic-tac-toe .game-icon { color: var(--success); }
+        .memory .game-icon { color: var(--success); }
+        .click-speed .game-icon { color: var(--accent); }
+        .snake .game-icon { color: var(--snake); }
+        .rps .game-icon { color: var(--rps); }
+        .number-guess .game-icon { color: var(--number); }
+        .reaction .game-icon { color: var(--reaction); }
+        .whack .game-icon { color: var(--whack); }
+        .hangman .game-icon { color: var(--hangman); }
+        .tetris .game-icon { color: var(--tetris); }
+        .minesweeper .game-icon { color: var(--minesweeper); }
+        
+        .game-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        
+        .game-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .game-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        /* Game Container */
+        .game-container {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.3), rgba(67, 97, 238, 0.1));
+            z-index: -1;
+            border-radius: 25px;
+            animation: borderGlow 4s ease infinite;
+            background-size: 200%;
+        }
+        
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; opacity: 0.5; }
+            50% { background-position: 100% 50%; opacity: 0.8; }
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .difficulty-selector label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .difficulty-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .difficulty-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .difficulty-btn.easy.active {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .difficulty-btn.medium.active {
+            background: var(--warning);
+            border-color: var(--warning);
+        }
+        
+        .difficulty-btn.hard.active {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .game-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .game-meta {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .game-stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 450px;
+        }
+        
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 25px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-header h2 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: var(--light);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        /* Profile Modal */
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .achievement-card.unlocked {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: var(--success);
+        }
+        
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 15px;
+        }
+        
+        .achievement-card.unlocked .achievement-icon {
+            background: var(--success);
+            color: white;
+        }
+        
+        .achievement-card h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .achievement-card p {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        /* Leaderboard Modal */
+        .leaderboard-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .leaderboard-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .leaderboard-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .leaderboard-table th {
+            text-align: left;
+            padding: 15px;
+            color: var(--gray);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .leaderboard-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .leaderboard-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .leaderboard-table tr.you {
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        .rank-cell {
+            font-weight: bold;
+            color: var(--warning);
+        }
+        
+        /* Settings Modal */
+        .settings-section {
+            margin-bottom: 30px;
+        }
+        
+        .settings-section h3 {
+            margin-bottom: 15px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 34px;
+            transition: .4s;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+        
+        input:checked + .slider {
+            background: var(--success);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* Game-specific styles (simplified for new games) */
+        #hangman-game, #tetris-game, #minesweeper-game {
+            display: none;
+        }
+        
+        .hangman-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .hangman-drawing {
+            font-size: 3rem;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hangman-word {
+            font-size: 3rem;
+            letter-spacing: 15px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .hangman-letters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 600px;
+        }
+        
+        .letter-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .letter-btn:hover:not(:disabled) {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .letter-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .letter-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .letter-btn.wrong {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .tetris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .tetris-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-gap: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 10px;
+        }
+        
+        .tetris-cell {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        
+        .tetris-cell.filled {
+            background: var(--tetris);
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .minesweeper-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .minesweeper-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-gap: 3px;
+        }
+        
+        .minesweeper-cell {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .minesweeper-cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .minesweeper-cell.revealed {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .minesweeper-cell.mine {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* Memory Game */
+        .memory-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 500px;
+        }
+        
+        .memory-card {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .memory-card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .memory-card.flipped {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .memory-card-back, .memory-card-front {
+            font-size: 2rem;
+        }
+        
+        /* Click Speed Test */
+        .click-speed-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .click-area {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            min-width: 400px;
+        }
+        
+        .click-count {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+        
+        .click-cps {
+            font-size: 2rem;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+        }
+        
+        /* Snake Game */
+        .snake-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .snake-board {
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            gap: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 10px;
+        }
+        
+        .snake-cell {
+            width: 25px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            line-height: 1;
+            overflow: visible;
+        }
+        
+        .snake-cell.snake-head {
+            background: var(--snake);
+            border-radius: 50%;
+            font-size: 18px;
+        }
+        
+        .snake-cell.snake-body {
+            background: var(--success);
+            font-size: 16px;
+        }
+        
+        .snake-cell.snake-food {
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 18px;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Rock Paper Scissors */
+        .rps-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .rps-game-area {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .rps-player {
+            text-align: center;
+        }
+        
+        .rps-choice {
+            font-size: 5rem;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+        
+        .rps-vs {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .rps-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .rps-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+        }
+        
+        /* Number Guessing */
+        .number-guess-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .number-guess-area {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            min-width: 400px;
+        }
+        
+        .number-guess-area input {
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 200px;
+            margin: 20px;
+        }
+        
+        .guess-feedback {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+        
+        .guess-history {
+            margin-top: 20px;
+            color: var(--gray);
+        }
+        
+        /* Reaction Time Test */
+        .reaction-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .reaction-area {
+            width: 100%;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            transition: background-color 0.3s;
+            padding: 40px;
+        }
+        
+        .reaction-status {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .reaction-time {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 20px;
+        }
+        
+        /* Whack-a-Mole */
+        .whack-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .whack-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .whack-hole {
+            width: 120px;
+            height: 120px;
+            background: rgba(139, 69, 19, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .whack-hole::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            top: 0;
+            border-radius: 50% 50% 0 0;
+        }
+        
+        .whack-hole.mole-active::after {
+            content: '🐹';
+            font-size: 4rem;
+            position: relative;
+            z-index: 1;
+            animation: molePop 0.3s;
+        }
+        
+        @keyframes molePop {
+            0% { transform: translateY(100%); }
+            100% { transform: translateY(0); }
+        }
+        
+        /* Tic Tac Toe Board */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+        }
+        
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            color: var(--primary);
+        }
+        
+        .cell.o {
+            color: var(--accent);
+        }
+        
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(15, 23, 42, 0.95);
+            border-left: 5px solid var(--success);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.5s;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast i {
+            font-size: 1.5rem;
+            color: var(--success);
+        }
+        
+        .toast-content h4 {
+            margin-bottom: 5px;
+        }
+        
+        .toast-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-controls {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .game-meta {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .game-card {
+                padding: 15px;
+            }
+            
+            .game-icon {
+                font-size: 2.2rem;
+            }
+            
+            .game-card h3 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast">
+        <i class="fas fa-trophy"></i>
+        <div class="toast-content">
+            <h4>Achievement Unlocked!</h4>
+            <p>First Victory - Win your first game</p>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-circle"></i> Player Profile</h2>
+                <button class="close-modal" onclick="closeModal('profileModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-trophy"></i>
+                        <h3 id="playerLevel">12</h3>
+                        <p>Level</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-star"></i>
+                        <h3 id="playerXP">4,850</h3>
+                        <p>Total XP</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-gamepad"></i>
+                        <h3 id="gamesPlayed">127</h3>
+                        <p>Games Played</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-bottom: 20px;"><i class="fas fa-medal"></i> Achievements</h3>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Achievements will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="leaderboardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-crown"></i> Global Leaderboards</h2>
+                <button class="close-modal" onclick="closeModal('leaderboardModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="leaderboard-tabs" id="leaderboardTabs">
+                    <!-- Tabs will be populated by JavaScript -->
+                </div>
+                <table class="leaderboard-table" id="leaderboardTable">
+                    <!-- Leaderboard data will be populated by JavaScript -->
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <button class="close-modal" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3><i class="fas fa-volume-up"></i> Sound Settings</h3>
+                    <div class="setting-item">
+                        <span>Background Music</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="bgMusicToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>Sound Effects</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="sfxToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3><i class="fas fa-palette"></i> Display Settings</h3>
+                    <div class="setting-item">
+                        <span>Dark Mode</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="darkModeToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>Animations</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="animationsToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3><i class="fas fa-user-shield"></i> Account</h3>
+                    <div class="setting-item">
+                        <span>Reset Progress</span>
+                        <button class="btn btn-danger" onclick="resetProgress()">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="logo">
+                <i class="fas fa-gamepad"></i>
+                <h1>GameHub Ultimate</h1>
+            </div>
+            
+            <div class="nav-controls">
+                <div class="player-profile" onclick="openModal('profileModal')">
+                    <div class="player-avatar" id="playerAvatar">P</div>
+                    <div class="player-info">
+                        <h3 id="playerName">Player</h3>
+                        <div class="level">
+                            <span>Level <span id="currentLevel">12</span></span>
+                            <div class="xp-bar">
+                                <div class="xp-fill" id="xpFill" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-badge">
+                    <button class="control-btn" onclick="openModal('leaderboardModal')">
+                        <i class="fas fa-crown"></i>
+                    </button>
+                    <div class="notification-badge" id="leaderboardBadge">3</div>
+                </div>
+                
+                <button class="control-btn" onclick="openModal('settingsModal')">
+                    <i class="fas fa-cog"></i>
+                </button>
+                
+                <div class="stats-badge">
+                    <button class="control-btn" id="soundToggle">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Daily Challenge -->
+                <div class="daily-challenge">
+                    <h3><i class="fas fa-calendar-day"></i> Daily Challenge</h3>
+                    <div class="challenge-card">
+                        <h4>Win 3 Games of Tic-Tac-Toe</h4>
+                        <p>Complete today's challenge to earn bonus XP</p>
+                        <div class="challenge-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 66%"></div>
+                            </div>
+                            <span>2/3</span>
+                        </div>
+                        <div class="challenge-reward">
+                            <i class="fas fa-gem"></i>
+                            <span>+150 XP</span>
+                        </div>
+                    </div>
+                    <div class="challenge-card">
+                        <h4>Reach 10 CPS in Click Test</h4>
+                        <p>Test your clicking speed</p>
+                        <div class="challenge-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 40%"></div>
+                            </div>
+                            <span>4/10</span>
+                        </div>
+                        <div class="challenge-reward">
+                            <i class="fas fa-gem"></i>
+                            <span>+100 XP</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Leaderboard Preview -->
+                <div class="leaderboard-preview">
+                    <h3><i class="fas fa-trophy"></i> Top Players</h3>
+                    <div class="leaderboard-item you">
+                        <div class="leaderboard-rank">#7</div>
+                        <div class="leaderboard-avatar">P</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">You</div>
+                            <div class="leaderboard-score">4,850 XP</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">#1</div>
+                        <div class="leaderboard-avatar">A</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">AlexPro</div>
+                            <div class="leaderboard-score">12,450 XP</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">#2</div>
+                        <div class="leaderboard-avatar">M</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">MasterGamer</div>
+                            <div class="leaderboard-score">10,890 XP</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">#3</div>
+                        <div class="leaderboard-avatar">S</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">SpeedRunner</div>
+                            <div class="leaderboard-score">9,670 XP</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Games Grid -->
+                <div class="games-grid" id="gamesGrid">
+                    <!-- Games will be populated by JavaScript -->
+                </div>
+                
+                <!-- Game Container -->
+                <div class="game-container">
+                    <div class="game-header">
+                        <h2 class="game-title" id="gameTitle">
+                            <i class="fas fa-times"></i>
+                            <span>Tic Tac Toe</span>
+                        </h2>
+                        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                            <div class="difficulty-selector" id="difficultySelector">
+                                <label><i class="fas fa-sliders-h"></i> Difficulty:</label>
+                                <button class="difficulty-btn easy active" data-difficulty="easy" onclick="GameHub.setDifficulty('easy')">Easy</button>
+                                <button class="difficulty-btn medium" data-difficulty="medium" onclick="GameHub.setDifficulty('medium')">Medium</button>
+                                <button class="difficulty-btn hard" data-difficulty="hard" onclick="GameHub.setDifficulty('hard')">Hard</button>
+                            </div>
+                            <div class="game-meta">
+                                <div class="game-stat">
+                                    <i class="fas fa-trophy"></i>
+                                    <span>High Score: <span id="gameHighScore">12</span></span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Rank: <span id="gameRank">#7</span></span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Time: <span id="gameTime">00:00</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-area" id="gameArea">
+                        <!-- Game content will be loaded here -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Game Data Structure
+        const GameHub = {
+            // Player Data
+            player: {
+                name: "Player",
+                level: 12,
+                xp: 4850,
+                xpToNextLevel: 5000,
+                gamesPlayed: 127,
+                totalScore: 12850,
+                achievements: [],
+                avatar: "P",
+                settings: {
+                    sound: true,
+                    music: true,
+                    darkMode: true,
+                    animations: true
+                },
+                difficulty: "easy" // Current difficulty setting
+            },
+            
+            // Current game difficulty
+            currentDifficulty: "easy",
+            
+            // Games that support difficulty
+            difficultyGames: ["snake-game", "tetris-game", "memory-game", "minesweeper-game", "hangman-game", "whack-a-mole", "reaction-time-test"],
+            
+            // Difficulty settings for each game
+            difficultySettings: {
+                "snake-game": {
+                    easy: { speed: 200, xpMultiplier: 1.0 },
+                    medium: { speed: 150, xpMultiplier: 1.5 },
+                    hard: { speed: 100, xpMultiplier: 2.0 }
+                },
+                "tetris-game": {
+                    easy: { startSpeed: 1000, speedIncrease: 50, xpMultiplier: 1.0 },
+                    medium: { startSpeed: 800, speedIncrease: 75, xpMultiplier: 1.5 },
+                    hard: { startSpeed: 600, speedIncrease: 100, xpMultiplier: 2.0 }
+                },
+                "memory-game": {
+                    easy: { pairs: 8, timeLimit: null, xpMultiplier: 1.0 },
+                    medium: { pairs: 12, timeLimit: 120, xpMultiplier: 1.5 },
+                    hard: { pairs: 16, timeLimit: 90, xpMultiplier: 2.0 }
+                },
+                "minesweeper-game": {
+                    easy: { size: 8, mines: 10, xpMultiplier: 1.0 },
+                    medium: { size: 10, mines: 15, xpMultiplier: 1.5 },
+                    hard: { size: 12, mines: 25, xpMultiplier: 2.0 }
+                },
+                "hangman-game": {
+                    easy: { maxWrong: 8, xpMultiplier: 1.0 },
+                    medium: { maxWrong: 6, xpMultiplier: 1.5 },
+                    hard: { maxWrong: 4, xpMultiplier: 2.0 }
+                },
+                "whack-a-mole": {
+                    easy: { time: 45, spawnRate: 800, xpMultiplier: 1.0 },
+                    medium: { time: 30, spawnRate: 600, xpMultiplier: 1.5 },
+                    hard: { time: 20, spawnRate: 400, xpMultiplier: 2.0 }
+                },
+                "reaction-time-test": {
+                    easy: { minDelay: 2000, maxDelay: 4000, xpMultiplier: 1.0 },
+                    medium: { minDelay: 1500, maxDelay: 3500, xpMultiplier: 1.5 },
+                    hard: { minDelay: 1000, maxDelay: 3000, xpMultiplier: 2.0 }
+                }
+            },
+            
+            // Games Data
+            games: [
+                {
+                    id: "tic-tac-toe",
+                    name: "Tic Tac Toe",
+                    icon: "fas fa-times",
+                    color: "tic-tac-toe",
+                    description: "Classic X vs O game",
+                    highScore: 12,
+                    rank: 7,
+                    unlocked: true
+                },
+                {
+                    id: "memory-game",
+                    name: "Memory Match",
+                    icon: "fas fa-brain",
+                    color: "memory",
+                    description: "Test your memory skills",
+                    highScore: 24,
+                    rank: 5,
+                    unlocked: true
+                },
+                {
+                    id: "click-speed-test",
+                    name: "Click Speed",
+                    icon: "fas fa-mouse-pointer",
+                    color: "click-speed",
+                    description: "How fast can you click?",
+                    highScore: 14.2,
+                    rank: 3,
+                    unlocked: true
+                },
+                {
+                    id: "snake-game",
+                    name: "Snake",
+                    icon: "fas fa-snake",
+                    color: "snake",
+                    description: "Classic snake game",
+                    highScore: 450,
+                    rank: 8,
+                    unlocked: true
+                },
+                {
+                    id: "rock-paper-scissors",
+                    name: "Rock Paper Scissors",
+                    icon: "fas fa-hand-scissors",
+                    color: "rps",
+                    description: "Beat the computer",
+                    highScore: 15,
+                    rank: 6,
+                    unlocked: true
+                },
+                {
+                    id: "number-guessing-game",
+                    name: "Number Guess",
+                    icon: "fas fa-question-circle",
+                    color: "number-guess",
+                    description: "Guess the number",
+                    highScore: 3,
+                    rank: 2,
+                    unlocked: true
+                },
+                {
+                    id: "reaction-time-test",
+                    name: "Reaction Test",
+                    icon: "fas fa-bolt",
+                    color: "reaction",
+                    description: "Test your reflexes",
+                    highScore: 185,
+                    rank: 4,
+                    unlocked: true
+                },
+                {
+                    id: "whack-a-mole",
+                    name: "Whack-a-Mole",
+                    icon: "fas fa-paw",
+                    color: "whack",
+                    description: "Hit the moles!",
+                    highScore: 320,
+                    rank: 9,
+                    unlocked: true
+                },
+                {
+                    id: "hangman-game",
+                    name: "Hangman",
+                    icon: "fas fa-font",
+                    color: "hangman",
+                    description: "Guess the word",
+                    highScore: 8,
+                    rank: 10,
+                    unlocked: true
+                },
+                {
+                    id: "tetris-game",
+                    name: "Tetris",
+                    icon: "fas fa-th",
+                    color: "tetris",
+                    description: "Classic block game",
+                    highScore: 12500,
+                    rank: 1,
+                    unlocked: true
+                },
+                {
+                    id: "minesweeper-game",
+                    name: "Minesweeper",
+                    icon: "fas fa-bomb",
+                    color: "minesweeper",
+                    description: "Find the mines",
+                    highScore: 85,
+                    rank: 11,
+                    unlocked: true
+                }
+            ],
+            
+            // Achievements Data
+            achievements: [
+                { id: "first_win", name: "First Victory", description: "Win your first game", icon: "fas fa-trophy", unlocked: true, xp: 100 },
+                { id: "speed_king", name: "Speed King", description: "Achieve 10+ CPS", icon: "fas fa-bolt", unlocked: false, xp: 250 },
+                { id: "memory_master", name: "Memory Master", description: "Complete Memory Game in 10 moves", icon: "fas fa-brain", unlocked: true, xp: 150 },
+                { id: "snake_charmer", name: "Snake Charmer", description: "Score 500+ in Snake", icon: "fas fa-snake", unlocked: false, xp: 300 },
+                { id: "perfect_guess", name: "Perfect Guess", description: "Guess number in 3 tries", icon: "fas fa-search", unlocked: true, xp: 200 },
+                { id: "reflex_master", name: "Reflex Master", description: "Reaction time under 200ms", icon: "fas fa-running", unlocked: true, xp: 175 },
+                { id: "word_wizard", name: "Word Wizard", description: "Win 5 Hangman games", icon: "fas fa-font", unlocked: false, xp: 225 },
+                { id: "tetris_pro", name: "Tetris Pro", description: "Score 10,000+ in Tetris", icon: "fas fa-th", unlocked: true, xp: 400 },
+                { id: "mine_sweeper", name: "Mine Sweeper", description: "Clear Minesweeper in 60s", icon: "fas fa-bomb", unlocked: false, xp: 275 },
+                { id: "game_addict", name: "Game Addict", description: "Play 100 games", icon: "fas fa-gamepad", unlocked: true, xp: 500 }
+            ],
+            
+            // Leaderboard Data
+            leaderboards: {
+                "overall": [
+                    { rank: 1, name: "AlexPro", avatar: "A", score: 12450 },
+                    { rank: 2, name: "MasterGamer", avatar: "M", score: 10890 },
+                    { rank: 3, name: "SpeedRunner", avatar: "S", score: 9670 },
+                    { rank: 4, name: "PixelQueen", avatar: "P", score: 8450 },
+                    { rank: 5, name: "CodeNinja", avatar: "C", score: 7890 },
+                    { rank: 6, name: "RetroGamer", avatar: "R", score: 6540 },
+                    { rank: 7, name: "Player", avatar: "P", score: 4850 },
+                    { rank: 8, name: "GameMaster", avatar: "G", score: 4320 },
+                    { rank: 9, name: "ArcadeKing", avatar: "A", score: 3980 },
+                    { rank: 10, name: "ProGamer", avatar: "P", score: 3560 }
+                ],
+                "tic-tac-toe": [
+                    { rank: 1, name: "MasterGamer", avatar: "M", score: 25 },
+                    { rank: 2, name: "AlexPro", avatar: "A", score: 22 },
+                    { rank: 3, name: "Player", avatar: "P", score: 12 }
+                ]
+            },
+            
+            // Daily Challenges
+            dailyChallenges: [
+                { game: "tic-tac-toe", goal: "Win 3 games", progress: 2, target: 3, reward: 150 },
+                { game: "click-speed-test", goal: "Reach 10 CPS", progress: 4, target: 10, reward: 100 }
+            ],
+            
+            // Initialize the game hub
+            init() {
+                this.loadPlayerData();
+                this.createGamesGrid();
+                this.loadGame("snake-game"); // Start with Snake game to show difficulty selector
+                this.createParticles();
+                this.updatePlayerDisplay();
+                this.updateDailyChallengeDisplay();
+                this.setupEventListeners();
+                this.showToast("Welcome to GameHub Ultimate!", "Start playing and climb the leaderboards!", "success");
+            },
+            
+            // Load player data from localStorage
+            loadPlayerData() {
+                try {
+                    const savedData = localStorage.getItem("gamehub_player");
+                    if (savedData) {
+                        const data = JSON.parse(savedData);
+                        this.player = { ...this.player, ...data };
+                        if (data.difficulty) {
+                            this.currentDifficulty = data.difficulty;
+                        }
+                    }
+                    
+                    // Load high scores
+                    const savedScores = localStorage.getItem("gamehub_highscores");
+                    if (savedScores) {
+                        const scores = JSON.parse(savedScores);
+                        this.games.forEach(game => {
+                            if (scores[game.id] !== undefined) {
+                                game.highScore = scores[game.id];
+                            }
+                        });
+                    }
+                    
+                    // Load achievements
+                    const savedAchievements = localStorage.getItem("gamehub_achievements");
+                    if (savedAchievements) {
+                        const unlockedIds = JSON.parse(savedAchievements);
+                        this.achievements.forEach(achievement => {
+                            achievement.unlocked = unlockedIds.includes(achievement.id);
+                        });
+                    }
+                    
+                    // Load daily challenges
+                    const savedChallenges = localStorage.getItem("gamehub_challenges");
+                    if (savedChallenges) {
+                        const challenges = JSON.parse(savedChallenges);
+                        const today = new Date().toDateString();
+                        if (challenges.date === today) {
+                            this.dailyChallenges = challenges.data;
+                        } else {
+                            // Reset challenges for new day
+                            this.generateDailyChallenges();
+                        }
+                    } else {
+                        this.generateDailyChallenges();
+                    }
+                } catch (error) {
+                    console.error("Error loading player data:", error);
+                    this.showToast("Warning", "Could not load saved data", "warning");
+                }
+            },
+            
+            // Save player data to localStorage
+            savePlayerData() {
+                try {
+                    localStorage.setItem("gamehub_player", JSON.stringify(this.player));
+                } catch (error) {
+                    console.error("Error saving player data:", error);
+                }
+            },
+            
+            // Save high scores
+            saveHighScores() {
+                try {
+                    const scores = {};
+                    this.games.forEach(game => {
+                        scores[game.id] = game.highScore;
+                    });
+                    localStorage.setItem("gamehub_highscores", JSON.stringify(scores));
+                } catch (error) {
+                    console.error("Error saving high scores:", error);
+                }
+            },
+            
+            // Update high score for a game
+            updateHighScore(gameId, score) {
+                const game = this.games.find(g => g.id === gameId);
+                if (game && score > game.highScore) {
+                    game.highScore = score;
+                    this.createGamesGrid();
+                    this.saveHighScores();
+                    this.showToast("New High Score!", `${score} in ${game.name}!`, "success");
+                    return true;
+                }
+                return false;
+            },
+            
+            // Generate daily challenges
+            generateDailyChallenges() {
+                const challengeTemplates = [
+                    { game: "tic-tac-toe", goal: "Win 3 games", target: 3, reward: 150 },
+                    { game: "click-speed-test", goal: "Reach 10 CPS", target: 10, reward: 100 },
+                    { game: "snake-game", goal: "Score 200+", target: 200, reward: 200 },
+                    { game: "memory-game", goal: "Complete in 15 moves", target: 15, reward: 150 },
+                    { game: "hangman-game", goal: "Win 3 games", target: 3, reward: 175 },
+                    { game: "reaction-time-test", goal: "Get under 250ms", target: 250, reward: 125 },
+                    { game: "whack-a-mole", goal: "Score 100+", target: 100, reward: 150 }
+                ];
+                
+                // Pick 2 random challenges
+                const shuffled = challengeTemplates.sort(() => 0.5 - Math.random());
+                this.dailyChallenges = shuffled.slice(0, 2).map(ch => ({
+                    ...ch,
+                    progress: 0
+                }));
+                
+                try {
+                    localStorage.setItem("gamehub_challenges", JSON.stringify({
+                        date: new Date().toDateString(),
+                        data: this.dailyChallenges
+                    }));
+                } catch (error) {
+                    console.error("Error saving challenges:", error);
+                }
+            },
+            
+            // Update daily challenge progress
+            updateDailyChallenge(gameId, value) {
+                this.dailyChallenges.forEach(challenge => {
+                    if (challenge.game === gameId) {
+                        if (challenge.goal.includes("Win") || challenge.goal.includes("Complete")) {
+                            challenge.progress = Math.min(challenge.progress + 1, challenge.target);
+                        } else if (challenge.goal.includes("Reach") || challenge.goal.includes("Score") || challenge.goal.includes("Get under")) {
+                            challenge.progress = Math.max(challenge.progress, value);
+                        }
+                        
+                        if (challenge.progress >= challenge.target && !challenge.completed) {
+                            challenge.completed = true;
+                            this.addXP(challenge.reward);
+                            this.showToast("Daily Challenge Complete!", `${challenge.goal} - +${challenge.reward} XP!`, "success");
+                        }
+                    }
+                });
+                
+                try {
+                    localStorage.setItem("gamehub_challenges", JSON.stringify({
+                        date: new Date().toDateString(),
+                        data: this.dailyChallenges
+                    }));
+                } catch (error) {
+                    console.error("Error saving challenges:", error);
+                }
+                
+                this.updateDailyChallengeDisplay();
+            },
+            
+            // Update daily challenge display
+            updateDailyChallengeDisplay() {
+                const challengeCards = document.querySelectorAll(".challenge-card");
+                challengeCards.forEach((card, index) => {
+                    if (this.dailyChallenges[index]) {
+                        const challenge = this.dailyChallenges[index];
+                        const progressBar = card.querySelector(".progress-fill");
+                        const progressText = card.querySelector(".challenge-progress span");
+                        const title = card.querySelector("h4");
+                        const reward = card.querySelector(".challenge-reward span");
+                        const percent = (challenge.progress / challenge.target) * 100;
+                        
+                        if (title) {
+                            title.textContent = challenge.goal;
+                        }
+                        if (progressBar) {
+                            progressBar.style.width = `${Math.min(percent, 100)}%`;
+                        }
+                        if (progressText) {
+                            progressText.textContent = `${challenge.progress}/${challenge.target}`;
+                        }
+                        if (reward) {
+                            reward.textContent = `+${challenge.reward} XP`;
+                        }
+                        if (challenge.completed) {
+                            card.style.opacity = "0.6";
+                            card.style.border = "2px solid var(--success)";
+                        }
+                    }
+                });
+            },
+            
+            // Check and unlock achievements
+            checkAchievement(achievementId) {
+                const achievement = this.achievements.find(a => a.id === achievementId);
+                if (achievement && !achievement.unlocked) {
+                    achievement.unlocked = true;
+                    this.player.achievements.push(achievementId);
+                    this.saveAchievements();
+                    this.showToast("Achievement Unlocked!", achievement.name, "success");
+                    this.addXP(achievement.xp);
+                    return true;
+                }
+                return false;
+            },
+            
+            // Save achievements
+            saveAchievements() {
+                try {
+                    const unlockedIds = this.achievements
+                        .filter(a => a.unlocked)
+                        .map(a => a.id);
+                    localStorage.setItem("gamehub_achievements", JSON.stringify(unlockedIds));
+                } catch (error) {
+                    console.error("Error saving achievements:", error);
+                }
+            },
+            
+            // Create games grid
+            createGamesGrid() {
+                const grid = document.getElementById("gamesGrid");
+                grid.innerHTML = "";
+                
+                this.games.forEach(game => {
+                    const gameCard = document.createElement("div");
+                    gameCard.className = `game-card ${game.color} ${game.id === "snake-game" ? "active" : ""}`;
+                    gameCard.setAttribute("data-game", game.id);
+                    
+                    // Use emoji for snake game, icon for others
+                    const iconDisplay = game.id === "snake-game" 
+                        ? `<span style="font-size: 3rem;">🐍</span>` 
+                        : `<i class="${game.icon}"></i>`;
+                    
+                    gameCard.innerHTML = `
+                        <div class="game-icon">
+                            ${iconDisplay}
+                        </div>
+                        <h3>${game.name}</h3>
+                        <p>${game.description}</p>
+                        <div class="game-stats">
+                            <span>High Score: ${game.highScore}</span>
+                            <span>Rank: #${game.rank}</span>
+                        </div>
+                        ${!game.unlocked ? '<div class="game-badge"><i class="fas fa-lock"></i></div>' : ''}
+                    `;
+                    
+                    if (game.unlocked) {
+                        gameCard.addEventListener("click", () => this.loadGame(game.id));
+                    }
+                    
+                    grid.appendChild(gameCard);
+                });
+            },
+            
+            // Load a game
+            loadGame(gameId) {
+                // Update active game card
+                document.querySelectorAll(".game-card").forEach(card => {
+                    card.classList.remove("active");
+                    if (card.getAttribute("data-game") === gameId) {
+                        card.classList.add("active");
+                    }
+                });
+                
+                // Find game data
+                const game = this.games.find(g => g.id === gameId);
+                if (!game) return;
+                
+                // Update game header
+                document.getElementById("gameTitle").innerHTML = `
+                    <i class="${game.icon}"></i>
+                    <span>${game.name}</span>
+                `;
+                
+                document.getElementById("gameHighScore").textContent = game.highScore;
+                document.getElementById("gameRank").textContent = game.rank;
+                
+                // Show/hide difficulty selector
+                const difficultySelector = document.getElementById("difficultySelector");
+                if (this.difficultyGames.includes(gameId)) {
+                    difficultySelector.style.display = "flex";
+                    this.updateDifficultyButtons();
+                } else {
+                    difficultySelector.style.display = "none";
+                }
+                
+                // Load game content
+                const gameArea = document.getElementById("gameArea");
+                gameArea.innerHTML = this.getGameHTML(gameId);
+                
+                // Initialize game logic
+                this.initGame(gameId);
+            },
+            
+            // Set difficulty level
+            setDifficulty(level) {
+                this.currentDifficulty = level;
+                this.player.difficulty = level;
+                this.savePlayerData();
+                this.updateDifficultyButtons();
+                
+                // Reload current game to apply difficulty
+                const activeCard = document.querySelector(".game-card.active");
+                if (activeCard) {
+                    const gameId = activeCard.getAttribute("data-game");
+                    if (this.difficultyGames.includes(gameId)) {
+                        this.initGame(gameId);
+                        this.showToast("Difficulty Changed", `Set to ${level.charAt(0).toUpperCase() + level.slice(1)}`, "info");
+                    }
+                }
+            },
+            
+            // Update difficulty button states
+            updateDifficultyButtons() {
+                const buttons = document.querySelectorAll(".difficulty-btn");
+                buttons.forEach(btn => {
+                    btn.classList.remove("active");
+                    if (btn.getAttribute("data-difficulty") === this.currentDifficulty) {
+                        btn.classList.add("active");
+                    }
+                });
+            },
+            
+            // Get difficulty multiplier for XP
+            getDifficultyMultiplier() {
+                const gameId = this.getCurrentGameId();
+                return this.difficultySettings[gameId]?.[this.currentDifficulty]?.xpMultiplier || 1.0;
+            },
+            
+            // Get current game ID
+            getCurrentGameId() {
+                const activeCard = document.querySelector(".game-card.active");
+                return activeCard ? activeCard.getAttribute("data-game") : null;
+            },
+            
+            // Get HTML for a specific game
+            getGameHTML(gameId) {
+                const gameTemplates = {
+                    "tic-tac-toe": `
+                        <div class="board" id="board">
+                            <div class="cell" data-index="0"></div>
+                            <div class="cell" data-index="1"></div>
+                            <div class="cell" data-index="2"></div>
+                            <div class="cell" data-index="3"></div>
+                            <div class="cell" data-index="4"></div>
+                            <div class="cell" data-index="5"></div>
+                            <div class="cell" data-index="6"></div>
+                            <div class="cell" data-index="7"></div>
+                            <div class="cell" data-index="8"></div>
+                        </div>
+                        <div class="game-controls">
+                            <button class="btn btn-primary" onclick="GameHub.resetGame('tic-tac-toe')">
+                                <i class="fas fa-redo"></i> Reset Game
+                            </button>
+                            <button class="btn btn-secondary" id="change-mode">
+                                <i class="fas fa-exchange-alt"></i> Vs Computer
+                            </button>
+                        </div>
+                        <div class="game-stats" style="margin-top: 20px;">
+                            <div class="game-stat">
+                                <i class="fas fa-user"></i> Player: <span id="player-score">0</span>
+                            </div>
+                            <div class="game-stat">
+                                <i class="fas fa-robot"></i> Computer: <span id="computer-score">0</span>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "hangman-game": `
+                        <div class="hangman-container">
+                            <div class="hangman-drawing" id="hangmanDrawing">
+                                ⚆ _ ⚆
+                            </div>
+                            <div class="hangman-word" id="hangmanWord">
+                                _ _ _ _ _ _
+                            </div>
+                            <div class="hangman-letters" id="hangmanLetters">
+                                <!-- Letters will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.resetGame('hangman-game')">
+                                    <i class="fas fa-redo"></i> New Word
+                                </button>
+                                <button class="btn btn-secondary" onclick="GameHub.getHint()">
+                                    <i class="fas fa-lightbulb"></i> Get Hint
+                                </button>
+                            </div>
+                            <div class="game-stats" style="margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-heart"></i> Lives: <span id="hangmanLives">6</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-check-circle"></i> Wins: <span id="hangmanWins">4</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "tetris-game": `
+                        <div class="tetris-container">
+                            <div class="tetris-board" id="tetrisBoard">
+                                <!-- Board will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.startTetris()">
+                                    <i class="fas fa-play"></i> Start Game
+                                </button>
+                                <button class="btn btn-secondary" onclick="GameHub.resetGame('tetris-game')">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                                <button class="btn btn-accent" onclick="GameHub.pauseTetris()">
+                                    <i class="fas fa-pause"></i> Pause
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-star"></i> Score: <span id="tetrisScore">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-layer-group"></i> Level: <span id="tetrisLevel">1</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-times"></i> Lines: <span id="tetrisLines">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "minesweeper-game": `
+                        <div class="minesweeper-container">
+                            <div class="minesweeper-board" id="minesweeperBoard">
+                                <!-- Board will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.resetGame('minesweeper-game')">
+                                    <i class="fas fa-redo"></i> New Game
+                                </button>
+                                <button class="btn btn-secondary" onclick="GameHub.toggleFlagMode()">
+                                    <i class="fas fa-flag"></i> Flag Mode
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-bomb"></i> Mines: <span id="minesCount">10</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-flag"></i> Flags: <span id="flagsCount">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-clock"></i> Time: <span id="minesweeperTime">0</span>s
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "memory-game": `
+                        <div class="memory-container">
+                            <div class="memory-board" id="memoryBoard">
+                                <!-- Cards will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.resetGame('memory-game')">
+                                    <i class="fas fa-redo"></i> New Game
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-clock"></i> Time: <span id="memoryTime">0</span>s
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-redo"></i> Moves: <span id="memoryMoves">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "click-speed-test": `
+                        <div class="click-speed-container">
+                            <div class="click-area" id="clickArea">
+                                <h2>Click as fast as you can!</h2>
+                                <div class="click-count" id="clickCount">0</div>
+                                <div class="click-cps" id="clickCPS">0.0 CPS</div>
+                                <button class="btn btn-primary btn-large" id="clickButton">Click Me!</button>
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-secondary" onclick="GameHub.resetGame('click-speed-test')">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "snake-game": `
+                        <div class="snake-container">
+                            <div class="snake-board" id="snakeBoard">
+                                <!-- Board will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.startSnake()">
+                                    <i class="fas fa-play"></i> Start Game
+                                </button>
+                                <button class="btn btn-secondary" onclick="GameHub.resetGame('snake-game')">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-star"></i> Score: <span id="snakeScore">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-apple-alt"></i> Length: <span id="snakeLength">1</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "rock-paper-scissors": `
+                        <div class="rps-container">
+                            <div class="rps-game-area">
+                                <div class="rps-player">
+                                    <h3>You</h3>
+                                    <div class="rps-choice" id="playerChoice">?</div>
+                                </div>
+                                <div class="rps-vs">VS</div>
+                                <div class="rps-player">
+                                    <h3>Computer</h3>
+                                    <div class="rps-choice" id="computerChoice">?</div>
+                                </div>
+                            </div>
+                            <div class="rps-buttons">
+                                <button class="btn btn-primary rps-btn" onclick="GameHub.playRPS('rock')">
+                                    <i class="fas fa-hand-rock"></i> Rock
+                                </button>
+                                <button class="btn btn-primary rps-btn" onclick="GameHub.playRPS('paper')">
+                                    <i class="fas fa-hand-paper"></i> Paper
+                                </button>
+                                <button class="btn btn-primary rps-btn" onclick="GameHub.playRPS('scissors')">
+                                    <i class="fas fa-hand-scissors"></i> Scissors
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-trophy"></i> Wins: <span id="rpsWins">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-times"></i> Losses: <span id="rpsLosses">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-equals"></i> Ties: <span id="rpsTies">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "number-guessing-game": `
+                        <div class="number-guess-container">
+                            <div class="number-guess-area">
+                                <h2>Guess the Number!</h2>
+                                <p>I'm thinking of a number between 1 and 100</p>
+                                <input type="number" id="numberGuess" min="1" max="100" placeholder="Enter guess">
+                                <button class="btn btn-primary" onclick="GameHub.checkNumberGuess()">
+                                    <i class="fas fa-check"></i> Guess
+                                </button>
+                                <div class="guess-feedback" id="guessFeedback"></div>
+                                <div class="guess-history" id="guessHistory"></div>
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-secondary" onclick="GameHub.resetGame('number-guessing-game')">
+                                    <i class="fas fa-redo"></i> New Number
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-redo"></i> Attempts: <span id="guessAttempts">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-trophy"></i> Best: <span id="guessBest">**</span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "reaction-time-test": `
+                        <div class="reaction-container">
+                            <div class="reaction-area" id="reactionArea">
+                                <h2>Click when the screen turns green!</h2>
+                                <div class="reaction-status" id="reactionStatus">Wait for it...</div>
+                                <button class="btn btn-primary btn-large" id="reactionButton">
+                                    Click to Start
+                                </button>
+                                <div class="reaction-time" id="reactionTime">-</div>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-clock"></i> Last: <span id="reactionLast">-</span>ms
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-trophy"></i> Best: <span id="reactionBest">-</span>ms
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-chart-line"></i> Avg: <span id="reactionAvg">-</span>ms
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    
+                    "whack-a-mole": `
+                        <div class="whack-container">
+                            <div class="whack-board" id="whackBoard">
+                                <!-- Holes will be generated by JavaScript -->
+                            </div>
+                            <div class="game-controls">
+                                <button class="btn btn-primary" onclick="GameHub.startWhack()">
+                                    <i class="fas fa-play"></i> Start Game
+                                </button>
+                                <button class="btn btn-secondary" onclick="GameHub.resetGame('whack-a-mole')">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div class="game-stats" style="display: flex; gap: 15px; margin-top: 20px;">
+                                <div class="game-stat">
+                                    <i class="fas fa-star"></i> Score: <span id="whackScore">0</span>
+                                </div>
+                                <div class="game-stat">
+                                    <i class="fas fa-clock"></i> Time: <span id="whackTime">30</span>s
+                                </div>
+                            </div>
+                        </div>
+                    `
+                };
+                
+                return gameTemplates[gameId] || `<h3>Game coming soon!</h3>`;
+            },
+            
+            // Initialize game logic
+            initGame(gameId) {
+                switch(gameId) {
+                    case "tic-tac-toe":
+                        this.initTicTacToe();
+                        break;
+                    case "hangman-game":
+                        this.initHangman();
+                        break;
+                    case "tetris-game":
+                        this.initTetris();
+                        break;
+                    case "minesweeper-game":
+                        this.initMinesweeper();
+                        break;
+                    case "memory-game":
+                        this.initMemory();
+                        break;
+                    case "click-speed-test":
+                        this.initClickSpeed();
+                        break;
+                    case "snake-game":
+                        this.initSnake();
+                        break;
+                    case "rock-paper-scissors":
+                        this.initRPS();
+                        break;
+                    case "number-guessing-game":
+                        this.initNumberGuess();
+                        break;
+                    case "reaction-time-test":
+                        this.initReaction();
+                        break;
+                    case "whack-a-mole":
+                        this.initWhack();
+                        break;
+                }
+            },
+            
+            // Tic Tac Toe
+            initTicTacToe() {
+                const cells = document.querySelectorAll(".cell");
+                cells.forEach(cell => {
+                    cell.addEventListener("click", () => this.handleTicTacToeClick(cell));
+                    cell.textContent = "";
+                    cell.classList.remove("x", "o");
+                });
+                
+                this.ticTacToeState = {
+                    board: ["", "", "", "", "", "", "", "", ""],
+                    currentPlayer: "X",
+                    gameActive: true,
+                    scores: { player: 0, computer: 0 },
+                    vsComputer: true
+                };
+                
+                this.updateTicTacToeScores();
+                
+                // Setup change mode button
+                const changeModeBtn = document.getElementById("change-mode");
+                if (changeModeBtn) {
+                    changeModeBtn.onclick = () => {
+                        this.ticTacToeState.vsComputer = !this.ticTacToeState.vsComputer;
+                        changeModeBtn.innerHTML = this.ticTacToeState.vsComputer ? 
+                            '<i class="fas fa-exchange-alt"></i> Vs Computer' : 
+                            '<i class="fas fa-users"></i> Vs Player';
+                        this.initTicTacToe();
+                    };
+                }
+            },
+            
+            handleTicTacToeClick(cell) {
+                const index = cell.getAttribute("data-index");
+                
+                if (this.ticTacToeState.board[index] !== "" || !this.ticTacToeState.gameActive) {
+                    return;
+                }
+                
+                // Player move
+                this.ticTacToeState.board[index] = this.ticTacToeState.currentPlayer;
+                cell.textContent = this.ticTacToeState.currentPlayer;
+                cell.classList.add(this.ticTacToeState.currentPlayer.toLowerCase());
+                
+                // Check win
+                if (this.checkTicTacToeWin()) {
+                    this.ticTacToeState.gameActive = false;
+                    if (this.ticTacToeState.currentPlayer === "X") {
+                        this.ticTacToeState.scores.player++;
+                        const totalWins = this.ticTacToeState.scores.player;
+                        this.updateHighScore("tic-tac-toe", totalWins);
+                        this.updateDailyChallenge("tic-tac-toe", totalWins);
+                        // Check first win achievement (only once)
+                        if (this.player.gamesPlayed === 0) {
+                            this.checkAchievement("first_win");
+                        }
+                    } else {
+                        this.ticTacToeState.scores.computer++;
+                    }
+                    this.updateTicTacToeScores();
+                    this.showToast(`${this.ticTacToeState.currentPlayer} Wins!`, "Great game!", "success");
+                    this.addXP(50);
+                    return;
+                }
+                
+                // Check draw
+                if (!this.ticTacToeState.board.includes("")) {
+                    this.ticTacToeState.gameActive = false;
+                    this.showToast("Draw!", "Good game!", "info");
+                    this.addXP(25);
+                    return;
+                }
+                
+                // Switch player
+                this.ticTacToeState.currentPlayer = this.ticTacToeState.currentPlayer === "X" ? "O" : "X";
+                
+                // Computer move or wait for second player
+                if (this.ticTacToeState.vsComputer && this.ticTacToeState.currentPlayer === "O") {
+                    setTimeout(() => this.makeComputerMove(), 500);
+                }
+            },
+            
+            makeComputerMove() {
+                const emptyCells = this.ticTacToeState.board
+                    .map((cell, index) => cell === "" ? index : null)
+                    .filter(index => index !== null);
+                
+                if (emptyCells.length > 0) {
+                    const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                    this.ticTacToeState.board[randomIndex] = "O";
+                    
+                    const cell = document.querySelector(`.cell[data-index="${randomIndex}"]`);
+                    cell.textContent = "O";
+                    cell.classList.add("o");
+                    
+                    if (this.checkTicTacToeWin()) {
+                        this.ticTacToeState.gameActive = false;
+                        this.ticTacToeState.scores.computer++;
+                        this.updateTicTacToeScores();
+                        this.showToast("Computer Wins!", "Try again!", "warning");
+                        return;
+                    }
+                    
+                    if (!this.ticTacToeState.board.includes("")) {
+                        this.ticTacToeState.gameActive = false;
+                        this.showToast("Draw!", "Good game!", "info");
+                        this.addXP(25);
+                        return;
+                    }
+                    
+                    this.ticTacToeState.currentPlayer = "X";
+                }
+            },
+            
+            checkTicTacToeWin() {
+                const winPatterns = [
+                    [0,1,2], [3,4,5], [6,7,8], // rows
+                    [0,3,6], [1,4,7], [2,5,8], // columns
+                    [0,4,8], [2,4,6] // diagonals
+                ];
+                
+                return winPatterns.some(pattern => {
+                    const [a,b,c] = pattern;
+                    return this.ticTacToeState.board[a] && 
+                           this.ticTacToeState.board[a] === this.ticTacToeState.board[b] && 
+                           this.ticTacToeState.board[a] === this.ticTacToeState.board[c];
+                });
+            },
+            
+            updateTicTacToeScores() {
+                document.getElementById("player-score").textContent = this.ticTacToeState.scores.player;
+                document.getElementById("computer-score").textContent = this.ticTacToeState.scores.computer;
+            },
+            
+            // Hangman Game
+            initHangman() {
+                const difficulty = this.difficultySettings["hangman-game"][this.currentDifficulty];
+                this.hangmanState = {
+                    words: ["JAVASCRIPT", "PROGRAMMING", "DEVELOPER", "COMPUTER", "ALGORITHM", "FUNCTION", "VARIABLE", "DATABASE", "NETWORK", "INTERNET"],
+                    currentWord: "",
+                    guessedLetters: [],
+                    wrongGuesses: 0,
+                    maxWrong: difficulty.maxWrong,
+                    wins: 4
+                };
+                
+                this.newHangmanWord();
+                this.updateHangmanDisplay();
+            },
+            
+            newHangmanWord() {
+                this.hangmanState.currentWord = this.hangmanState.words[
+                    Math.floor(Math.random() * this.hangmanState.words.length)
+                ];
+                this.hangmanState.guessedLetters = [];
+                this.hangmanState.wrongGuesses = 0;
+                
+                this.createLetterButtons();
+            },
+            
+            createLetterButtons() {
+                const lettersContainer = document.getElementById("hangmanLetters");
+                lettersContainer.innerHTML = "";
+                
+                for (let i = 65; i <= 90; i++) {
+                    const letter = String.fromCharCode(i);
+                    const button = document.createElement("button");
+                    button.className = "letter-btn";
+                    button.setAttribute("data-letter", letter);
+                    button.textContent = letter;
+                    button.addEventListener("click", () => this.guessLetter(letter, button));
+                    lettersContainer.appendChild(button);
+                }
+            },
+            
+            guessLetter(letter, button) {
+                if (this.hangmanState.guessedLetters.includes(letter)) return;
+                
+                this.hangmanState.guessedLetters.push(letter);
+                
+                if (this.hangmanState.currentWord.includes(letter)) {
+                    button.classList.add("correct");
+                    this.updateHangmanDisplay();
+                    
+                    // Check win
+                    if (this.checkHangmanWin()) {
+                        this.hangmanState.wins++;
+                        this.updateHighScore("hangman-game", this.hangmanState.wins);
+                        this.updateDailyChallenge("hangman-game", this.hangmanState.wins);
+                        if (this.hangmanState.wins >= 5) {
+                            this.checkAchievement("word_wizard");
+                        }
+                        this.showToast("You Win!", "Great guessing!", "success");
+                        this.addXP(100);
+                        setTimeout(() => this.newHangmanWord(), 1500);
+                    }
+                } else {
+                    button.classList.add("wrong");
+                    this.hangmanState.wrongGuesses++;
+                    this.updateHangmanDisplay();
+                    
+                    // Check lose
+                    if (this.hangmanState.wrongGuesses >= this.hangmanState.maxWrong) {
+                        this.showToast("Game Over!", `The word was: ${this.hangmanState.currentWord}`, "warning");
+                        setTimeout(() => this.newHangmanWord(), 1500);
+                    }
+                }
+            },
+            
+            updateHangmanDisplay() {
+                // Update word display
+                const wordDisplay = this.hangmanState.currentWord
+                    .split("")
+                    .map(letter => this.hangmanState.guessedLetters.includes(letter) ? letter : "_")
+                    .join(" ");
+                
+                document.getElementById("hangmanWord").textContent = wordDisplay;
+                
+                // Update drawing
+                const hangmanParts = ["⚆", "_", "⚆", "|", "/", "\\"];
+                let drawing = "";
+                for (let i = 0; i < this.hangmanState.wrongGuesses; i++) {
+                    drawing += hangmanParts[i] + " ";
+                }
+                document.getElementById("hangmanDrawing").textContent = drawing || " ";
+                
+                // Update lives
+                document.getElementById("hangmanLives").textContent = 
+                    this.hangmanState.maxWrong - this.hangmanState.wrongGuesses;
+                
+                // Update wins
+                document.getElementById("hangmanWins").textContent = this.hangmanState.wins;
+            },
+            
+            checkHangmanWin() {
+                return this.hangmanState.currentWord
+                    .split("")
+                    .every(letter => this.hangmanState.guessedLetters.includes(letter));
+            },
+            
+            getHint() {
+                const unguessedLetters = this.hangmanState.currentWord
+                    .split("")
+                    .filter(letter => !this.hangmanState.guessedLetters.includes(letter));
+                
+                if (unguessedLetters.length > 0) {
+                    const hint = unguessedLetters[Math.floor(Math.random() * unguessedLetters.length)];
+                    const button = document.querySelector(`.letter-btn:not(.correct):not(.wrong)[data-letter="${hint}"]`);
+                    if (button) {
+                        this.guessLetter(hint, button);
+                        this.addXP(-20); // Penalty for using hint
+                    }
+                }
+            },
+            
+            // Tetris Game
+            initTetris() {
+                this.tetrisState = {
+                    board: Array(20).fill().map(() => Array(10).fill(0)),
+                    score: 0,
+                    level: 1,
+                    lines: 0,
+                    gameActive: false,
+                    currentPiece: null,
+                    interval: null
+                };
+                
+                this.createTetrisBoard();
+            },
+            
+            createTetrisBoard() {
+                const board = document.getElementById("tetrisBoard");
+                board.innerHTML = "";
+                board.style.gridTemplateColumns = `repeat(10, 1fr)`;
+                
+                for (let y = 0; y < 20; y++) {
+                    for (let x = 0; x < 10; x++) {
+                        const cell = document.createElement("div");
+                        cell.className = "tetris-cell";
+                        cell.id = `tetris-${x}-${y}`;
+                        board.appendChild(cell);
+                    }
+                }
+            },
+            
+            startTetris() {
+                if (this.tetrisState.gameActive) return;
+                
+                // Clear any existing interval
+                if (this.tetrisState.interval) {
+                    clearInterval(this.tetrisState.interval);
+                }
+                
+                // Remove existing keydown listener if any
+                if (this.tetrisKeyHandler) {
+                    document.removeEventListener("keydown", this.tetrisKeyHandler);
+                }
+                
+                const difficulty = this.difficultySettings["tetris-game"][this.currentDifficulty];
+                
+                this.tetrisState.gameActive = true;
+                this.tetrisState.score = 0;
+                this.tetrisState.level = 1;
+                this.tetrisState.lines = 0;
+                this.tetrisState.board = Array(20).fill().map(() => Array(10).fill(0));
+                this.tetrisState.difficulty = difficulty;
+                
+                this.updateTetrisDisplay();
+                this.spawnNewPiece();
+                
+                const speed = difficulty.startSpeed - (this.tetrisState.level * difficulty.speedIncrease);
+                this.tetrisState.interval = setInterval(() => this.movePieceDown(), Math.max(100, speed));
+                
+                this.tetrisKeyHandler = (e) => this.handleTetrisKey(e);
+                document.addEventListener("keydown", this.tetrisKeyHandler);
+            },
+            
+            spawnNewPiece() {
+                const pieces = [
+                    [[1,1,1,1]], // I
+                    [[1,1],[1,1]], // O
+                    [[1,1,1],[0,1,0]], // T
+                    [[1,1,1],[1,0,0]], // L
+                    [[1,1,1],[0,0,1]], // J
+                    [[0,1,1],[1,1,0]], // S
+                    [[1,1,0],[0,1,1]] // Z
+                ];
+                
+                this.tetrisState.currentPiece = {
+                    shape: pieces[Math.floor(Math.random() * pieces.length)],
+                    x: 4,
+                    y: 0
+                };
+                
+                if (this.checkCollision()) {
+                    this.gameOverTetris();
+                }
+                
+                this.drawTetrisPiece();
+            },
+            
+            drawTetrisPiece() {
+                // Clear previous piece
+                for (let y = 0; y < 20; y++) {
+                    for (let x = 0; x < 10; x++) {
+                        const cell = document.getElementById(`tetris-${x}-${y}`);
+                        if (this.tetrisState.board[y][x] === 0) {
+                            cell.classList.remove("filled");
+                        }
+                    }
+                }
+                
+                // Draw current piece
+                const piece = this.tetrisState.currentPiece;
+                for (let y = 0; y < piece.shape.length; y++) {
+                    for (let x = 0; x < piece.shape[y].length; x++) {
+                        if (piece.shape[y][x]) {
+                            const cell = document.getElementById(`tetris-${piece.x + x}-${piece.y + y}`);
+                            if (cell) cell.classList.add("filled");
+                        }
+                    }
+                }
+                
+                // Draw placed pieces
+                for (let y = 0; y < 20; y++) {
+                    for (let x = 0; x < 10; x++) {
+                        if (this.tetrisState.board[y][x]) {
+                            const cell = document.getElementById(`tetris-${x}-${y}`);
+                            cell.classList.add("filled");
+                        }
+                    }
+                }
+            },
+            
+            movePieceDown() {
+                if (!this.tetrisState.gameActive) return;
+                
+                this.tetrisState.currentPiece.y++;
+                
+                if (this.checkCollision()) {
+                    this.tetrisState.currentPiece.y--;
+                    this.lockPiece();
+                    this.clearLines();
+                    this.spawnNewPiece();
+                }
+                
+                this.drawTetrisPiece();
+            },
+            
+            checkCollision() {
+                const piece = this.tetrisState.currentPiece;
+                if (!piece) return false;
+                
+                for (let y = 0; y < piece.shape.length; y++) {
+                    for (let x = 0; x < piece.shape[y].length; x++) {
+                        if (piece.shape[y][x]) {
+                            const newX = piece.x + x;
+                            const newY = piece.y + y;
+                            
+                            if (newX < 0 || newX >= 10 || newY >= 20) {
+                                return true;
+                            }
+                            
+                            if (newY >= 0 && newX >= 0 && newX < 10 && this.tetrisState.board[newY][newX]) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                
+                return false;
+            },
+            
+            lockPiece() {
+                const piece = this.tetrisState.currentPiece;
+                
+                for (let y = 0; y < piece.shape.length; y++) {
+                    for (let x = 0; x < piece.shape[y].length; x++) {
+                        if (piece.shape[y][x]) {
+                            const boardY = piece.y + y;
+                            if (boardY >= 0) {
+                                this.tetrisState.board[boardY][piece.x + x] = 1;
+                            }
+                        }
+                    }
+                }
+            },
+            
+            clearLines() {
+                let linesCleared = 0;
+                
+                for (let y = 19; y >= 0; y--) {
+                    if (this.tetrisState.board[y].every(cell => cell === 1)) {
+                        this.tetrisState.board.splice(y, 1);
+                        this.tetrisState.board.unshift(Array(10).fill(0));
+                        linesCleared++;
+                        y++;
+                    }
+                }
+                
+                if (linesCleared > 0) {
+                    const oldLevel = this.tetrisState.level;
+                    this.tetrisState.lines += linesCleared;
+                    const scoreValues = [100, 300, 500, 800];
+                    const lineScore = linesCleared <= 4 ? scoreValues[linesCleared - 1] : 800;
+                    this.tetrisState.score += lineScore * this.tetrisState.level;
+                    this.tetrisState.level = Math.floor(this.tetrisState.lines / 10) + 1;
+                    
+                    // Update interval speed if level changed
+                    if (this.tetrisState.level > oldLevel && this.tetrisState.interval && this.tetrisState.difficulty) {
+                        clearInterval(this.tetrisState.interval);
+                        const speed = this.tetrisState.difficulty.startSpeed - (this.tetrisState.level * this.tetrisState.difficulty.speedIncrease);
+                        this.tetrisState.interval = setInterval(() => this.movePieceDown(), Math.max(100, speed));
+                    }
+                    
+                    if (linesCleared === 4) {
+                        this.showToast("Tetris!", "4 lines cleared!", "success");
+                    }
+                    
+                    this.updateTetrisDisplay();
+                }
+            },
+            
+            handleTetrisKey(e) {
+                if (!this.tetrisState.gameActive) return;
+                
+                const piece = this.tetrisState.currentPiece;
+                
+                switch(e.key) {
+                    case "ArrowLeft":
+                        piece.x--;
+                        if (this.checkCollision()) piece.x++;
+                        break;
+                    case "ArrowRight":
+                        piece.x++;
+                        if (this.checkCollision()) piece.x--;
+                        break;
+                    case "ArrowDown":
+                        this.movePieceDown();
+                        break;
+                    case "ArrowUp":
+                        this.rotatePiece();
+                        break;
+                }
+                
+                this.drawTetrisPiece();
+            },
+            
+            rotatePiece() {
+                const piece = this.tetrisState.currentPiece;
+                const originalShape = piece.shape.map(row => [...row]);
+                
+                // Transpose and reverse for 90° rotation
+                const rotated = piece.shape[0].map((_, i) =>
+                    piece.shape.map(row => row[i]).reverse()
+                );
+                
+                piece.shape = rotated;
+                
+                if (this.checkCollision()) {
+                    piece.shape = originalShape;
+                }
+            },
+            
+            gameOverTetris() {
+                this.tetrisState.gameActive = false;
+                if (this.tetrisState.interval) {
+                    clearInterval(this.tetrisState.interval);
+                    this.tetrisState.interval = null;
+                }
+                if (this.tetrisKeyHandler) {
+                    document.removeEventListener("keydown", this.tetrisKeyHandler);
+                    this.tetrisKeyHandler = null;
+                }
+                this.showToast("Game Over!", `Final Score: ${this.tetrisState.score}`, "warning");
+                this.addXP(this.tetrisState.score / 100);
+                
+                // Update high score if needed
+                if (this.updateHighScore("tetris-game", this.tetrisState.score)) {
+                    if (this.tetrisState.score >= 10000) {
+                        this.checkAchievement("tetris_pro");
+                    }
+                }
+            },
+            
+            updateTetrisDisplay() {
+                document.getElementById("tetrisScore").textContent = this.tetrisState.score;
+                document.getElementById("tetrisLevel").textContent = this.tetrisState.level;
+                document.getElementById("tetrisLines").textContent = this.tetrisState.lines;
+            },
+            
+            pauseTetris() {
+                if (this.tetrisState.gameActive) {
+                    clearInterval(this.tetrisState.interval);
+                    this.tetrisState.interval = null;
+                    this.tetrisState.gameActive = false;
+                    this.showToast("Game Paused", "Click Start to resume", "info");
+                } else {
+                    this.tetrisState.gameActive = true;
+                    this.tetrisState.interval = setInterval(() => this.movePieceDown(), 1000 - (this.tetrisState.level * 100));
+                }
+            },
+            
+            // Minesweeper Game
+            initMinesweeper() {
+                const difficulty = this.difficultySettings["minesweeper-game"][this.currentDifficulty];
+                this.minesweeperState = {
+                    board: [],
+                    size: difficulty.size,
+                    mines: difficulty.mines,
+                    flags: 0,
+                    revealed: 0,
+                    gameActive: false,
+                    flagMode: false,
+                    timer: 0,
+                    timerInterval: null
+                };
+                
+                this.createMinesweeperBoard();
+            },
+            
+            createMinesweeperBoard() {
+                const board = document.getElementById("minesweeperBoard");
+                board.innerHTML = "";
+                const size = this.minesweeperState.size;
+                board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+                
+                // Create empty board
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        const cell = document.createElement("div");
+                        cell.className = "minesweeper-cell";
+                        cell.id = `mine-${x}-${y}`;
+                        cell.addEventListener("click", () => this.revealCell(x, y));
+                        cell.addEventListener("contextmenu", (e) => {
+                            e.preventDefault();
+                            this.toggleFlag(x, y);
+                        });
+                        board.appendChild(cell);
+                    }
+                }
+            },
+            
+            startMinesweeper() {
+                const size = this.minesweeperState.size;
+                this.minesweeperState.board = Array(size).fill().map(() => Array(size).fill(0));
+                this.minesweeperState.flags = 0;
+                this.minesweeperState.revealed = 0;
+                this.minesweeperState.gameActive = true;
+                this.minesweeperState.timer = 0;
+                
+                // Place mines
+                let minesPlaced = 0;
+                while (minesPlaced < this.minesweeperState.mines) {
+                    const x = Math.floor(Math.random() * size);
+                    const y = Math.floor(Math.random() * size);
+                    
+                    if (this.minesweeperState.board[y][x] !== "M") {
+                        this.minesweeperState.board[y][x] = "M";
+                        minesPlaced++;
+                    }
+                }
+                
+                // Calculate numbers
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        if (this.minesweeperState.board[y][x] !== "M") {
+                            let count = 0;
+                            for (let dy = -1; dy <= 1; dy++) {
+                                for (let dx = -1; dx <= 1; dx++) {
+                                    const nx = x + dx;
+                                    const ny = y + dy;
+                                    if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+                                        if (this.minesweeperState.board[ny][nx] === "M") {
+                                            count++;
+                                        }
+                                    }
+                                }
+                            }
+                            this.minesweeperState.board[y][x] = count;
+                        }
+                    }
+                }
+                
+                // Start timer
+                clearInterval(this.minesweeperState.timerInterval);
+                this.minesweeperState.timerInterval = setInterval(() => {
+                    if (this.minesweeperState.gameActive) {
+                        this.minesweeperState.timer++;
+                        document.getElementById("minesweeperTime").textContent = this.minesweeperState.timer;
+                    }
+                }, 1000);
+                
+                this.updateMinesweeperDisplay();
+            },
+            
+            revealCell(x, y) {
+                if (!this.minesweeperState.gameActive || this.minesweeperState.flagMode) return;
+                
+                const cell = document.getElementById(`mine-${x}-${y}`);
+                const value = this.minesweeperState.board[y][x];
+                
+                if (cell.classList.contains("revealed")) return;
+                
+                cell.classList.add("revealed");
+                cell.textContent = value === 0 ? "" : value;
+                
+                if (value === "M") {
+                    cell.classList.add("mine");
+                    this.gameOverMinesweeper();
+                    return;
+                }
+                
+                this.minesweeperState.revealed++;
+                
+                // Reveal adjacent cells if value is 0
+                if (value === 0) {
+                    const size = this.minesweeperState.size;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            const nx = x + dx;
+                            const ny = y + dy;
+                            if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+                                if (!document.getElementById(`mine-${nx}-${ny}`).classList.contains("revealed")) {
+                                    this.revealCell(nx, ny);
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Check win
+                const totalCells = this.minesweeperState.size * this.minesweeperState.size;
+                if (this.minesweeperState.revealed === totalCells - this.minesweeperState.mines) {
+                    this.winMinesweeper();
+                }
+            },
+            
+            toggleFlag(x, y) {
+                if (!this.minesweeperState.gameActive) return;
+                
+                const cell = document.getElementById(`mine-${x}-${y}`);
+                
+                if (cell.classList.contains("revealed")) return;
+                
+                if (cell.textContent === "🚩") {
+                    cell.textContent = "";
+                    this.minesweeperState.flags--;
+                } else {
+                    cell.textContent = "🚩";
+                    this.minesweeperState.flags++;
+                }
+                
+                document.getElementById("flagsCount").textContent = this.minesweeperState.flags;
+            },
+            
+            gameOverMinesweeper() {
+                this.minesweeperState.gameActive = false;
+                clearInterval(this.minesweeperState.timerInterval);
+                
+                // Reveal all mines
+                const size = this.minesweeperState.size;
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        if (this.minesweeperState.board[y][x] === "M") {
+                            const cell = document.getElementById(`mine-${x}-${y}`);
+                            if (cell) {
+                                cell.classList.add("revealed", "mine");
+                                cell.textContent = "💣";
+                            }
+                        }
+                    }
+                }
+                
+                this.showToast("Game Over!", "You hit a mine!", "warning");
+            },
+            
+            winMinesweeper() {
+                this.minesweeperState.gameActive = false;
+                clearInterval(this.minesweeperState.timerInterval);
+                
+                const score = Math.max(1, 1000 - (this.minesweeperState.timer * 10));
+                this.showToast("You Win!", `Score: ${score}`, "success");
+                this.addXP(score / 10);
+                
+                // Update high score if needed
+                if (this.updateHighScore("minesweeper-game", score)) {
+                    if (this.minesweeperState.timer <= 60) {
+                        this.checkAchievement("mine_sweeper");
+                    }
+                }
+            },
+            
+            updateMinesweeperDisplay() {
+                document.getElementById("minesCount").textContent = this.minesweeperState.mines;
+                document.getElementById("flagsCount").textContent = this.minesweeperState.flags;
+                document.getElementById("minesweeperTime").textContent = this.minesweeperState.timer;
+            },
+            
+            toggleFlagMode() {
+                this.minesweeperState.flagMode = !this.minesweeperState.flagMode;
+                const button = document.querySelector(".btn-secondary");
+                button.innerHTML = this.minesweeperState.flagMode ? 
+                    '<i class="fas fa-hand-pointer"></i> Reveal Mode' : 
+                    '<i class="fas fa-flag"></i> Flag Mode';
+            },
+            
+            // Memory Game
+            initMemory() {
+                const difficulty = this.difficultySettings["memory-game"][this.currentDifficulty];
+                this.memoryState = {
+                    cards: [],
+                    flippedCards: [],
+                    matchedPairs: 0,
+                    moves: 0,
+                    gameActive: false,
+                    timer: 0,
+                    timerInterval: null,
+                    targetPairs: difficulty.pairs,
+                    timeLimit: difficulty.timeLimit
+                };
+                
+                this.createMemoryBoard();
+            },
+            
+            createMemoryBoard() {
+                const board = document.getElementById("memoryBoard");
+                board.innerHTML = "";
+                const pairs = this.memoryState.targetPairs;
+                const cols = pairs <= 8 ? 4 : pairs <= 12 ? 4 : 4;
+                board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                board.style.gap = "10px";
+                
+                const allSymbols = ["🎮", "🎯", "🎲", "🎨", "🎪", "🎭", "🎸", "🎺", "🎤", "🎧", "🎬", "🎨", "🎪", "🎭", "🎪", "🎨"];
+                const symbols = allSymbols.slice(0, pairs);
+                const cards = [...symbols, ...symbols];
+                
+                // Shuffle
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [cards[i], cards[j]] = [cards[j], cards[i]];
+                }
+                
+                this.memoryState.cards = cards.map((symbol, index) => ({
+                    id: index,
+                    symbol: symbol,
+                    flipped: false,
+                    matched: false
+                }));
+                
+                this.memoryState.cards.forEach((card, index) => {
+                    const cardElement = document.createElement("div");
+                    cardElement.className = "memory-card";
+                    cardElement.dataset.index = index;
+                    cardElement.innerHTML = "<div class='memory-card-back'>?</div>";
+                    cardElement.addEventListener("click", () => this.flipMemoryCard(index));
+                    board.appendChild(cardElement);
+                });
+            },
+            
+            flipMemoryCard(index) {
+                if (!this.memoryState.gameActive) {
+                    this.memoryState.gameActive = true;
+                    this.memoryState.timerInterval = setInterval(() => {
+                        this.memoryState.timer++;
+                        document.getElementById("memoryTime").textContent = this.memoryState.timer;
+                        
+                        // Check time limit
+                        if (this.memoryState.timeLimit && this.memoryState.timer >= this.memoryState.timeLimit) {
+                            clearInterval(this.memoryState.timerInterval);
+                            this.showToast("Time's Up!", "You ran out of time!", "warning");
+                            setTimeout(() => this.initMemory(), 2000);
+                        }
+                    }, 1000);
+                }
+                
+                const card = this.memoryState.cards[index];
+                if (card.flipped || card.matched || this.memoryState.flippedCards.length >= 2) return;
+                
+                card.flipped = true;
+                this.memoryState.flippedCards.push(index);
+                
+                const cardElement = document.querySelector(`.memory-card[data-index="${index}"]`);
+                cardElement.innerHTML = `<div class='memory-card-front'>${card.symbol}</div>`;
+                cardElement.classList.add("flipped");
+                
+                if (this.memoryState.flippedCards.length === 2) {
+                    this.memoryState.moves++;
+                    document.getElementById("memoryMoves").textContent = this.memoryState.moves;
+                    
+                    setTimeout(() => this.checkMemoryMatch(), 1000);
+                }
+            },
+            
+            checkMemoryMatch() {
+                const [index1, index2] = this.memoryState.flippedCards;
+                const card1 = this.memoryState.cards[index1];
+                const card2 = this.memoryState.cards[index2];
+                
+                if (card1.symbol === card2.symbol) {
+                    card1.matched = true;
+                    card2.matched = true;
+                    this.memoryState.matchedPairs++;
+                    
+                    if (this.memoryState.matchedPairs === this.memoryState.targetPairs) {
+                        if (this.memoryState.timerInterval) {
+                            clearInterval(this.memoryState.timerInterval);
+                        }
+                        this.updateHighScore("memory-game", this.memoryState.moves);
+                        this.updateDailyChallenge("memory-game", this.memoryState.moves);
+                        if (this.memoryState.moves <= 10) {
+                            this.checkAchievement("memory_master");
+                        }
+                        this.showToast("You Win!", `Completed in ${this.memoryState.moves} moves!`, "success");
+                        this.addXP(100);
+                    }
+                } else {
+                    card1.flipped = false;
+                    card2.flipped = false;
+                    const cardElement1 = document.querySelector(`.memory-card[data-index="${index1}"]`);
+                    const cardElement2 = document.querySelector(`.memory-card[data-index="${index2}"]`);
+                    cardElement1.innerHTML = "<div class='memory-card-back'>?</div>";
+                    cardElement2.innerHTML = "<div class='memory-card-back'>?</div>";
+                    cardElement1.classList.remove("flipped");
+                    cardElement2.classList.remove("flipped");
+                }
+                
+                this.memoryState.flippedCards = [];
+            },
+            
+            // Click Speed Test
+            initClickSpeed() {
+                this.clickSpeedState = {
+                    clicks: 0,
+                    startTime: null,
+                    endTime: null,
+                    cps: 0,
+                    bestCPS: 0
+                };
+                
+                const button = document.getElementById("clickButton");
+                button.onclick = () => this.handleClick();
+            },
+            
+            handleClick() {
+                if (!this.clickSpeedState.startTime) {
+                    this.clickSpeedState.startTime = Date.now();
+                    this.clickSpeedState.endTime = this.clickSpeedState.startTime + 5000;
+                    document.getElementById("clickButton").textContent = "Keep Clicking!";
+                    
+                    setTimeout(() => {
+                        this.clickSpeedState.endTime = Date.now();
+                        const timeDiff = (this.clickSpeedState.endTime - this.clickSpeedState.startTime) / 1000;
+                        this.clickSpeedState.cps = this.clickSpeedState.clicks / timeDiff;
+                        document.getElementById("clickCPS").textContent = `${this.clickSpeedState.cps.toFixed(2)} CPS`;
+                        document.getElementById("clickButton").textContent = "Time's Up!";
+                        document.getElementById("clickButton").disabled = true;
+                        
+                        if (this.clickSpeedState.cps > this.clickSpeedState.bestCPS) {
+                            this.clickSpeedState.bestCPS = this.clickSpeedState.cps;
+                        }
+                        
+                        this.updateHighScore("click-speed-test", this.clickSpeedState.cps);
+                        this.updateDailyChallenge("click-speed-test", this.clickSpeedState.cps);
+                        if (this.clickSpeedState.cps >= 10) {
+                            this.checkAchievement("speed_king");
+                        }
+                        
+                        this.addXP(Math.floor(this.clickSpeedState.cps * 10));
+                    }, 5000);
+                }
+                
+                if (this.clickSpeedState.endTime && Date.now() < this.clickSpeedState.endTime) {
+                    this.clickSpeedState.clicks++;
+                    document.getElementById("clickCount").textContent = this.clickSpeedState.clicks;
+                }
+            },
+            
+            // Snake Game
+            initSnake() {
+                this.snakeState = {
+                    board: Array(20).fill().map(() => Array(20).fill(0)),
+                    snake: [{x: 10, y: 10}],
+                    direction: {x: 1, y: 0},
+                    food: null,
+                    score: 0,
+                    gameActive: false,
+                    interval: null,
+                    keyHandler: null
+                };
+                
+                this.createSnakeBoard();
+            },
+            
+            createSnakeBoard() {
+                const board = document.getElementById("snakeBoard");
+                board.innerHTML = "";
+                board.style.gridTemplateColumns = "repeat(20, 1fr)";
+                
+                for (let y = 0; y < 20; y++) {
+                    for (let x = 0; x < 20; x++) {
+                        const cell = document.createElement("div");
+                        cell.className = "snake-cell";
+                        cell.id = `snake-${x}-${y}`;
+                        board.appendChild(cell);
+                    }
+                }
+            },
+            
+            startSnake() {
+                if (this.snakeState.gameActive) return;
+                
+                const difficulty = this.difficultySettings["snake-game"][this.currentDifficulty];
+                
+                this.snakeState = {
+                    board: Array(20).fill().map(() => Array(20).fill(0)),
+                    snake: [{x: 10, y: 10}],
+                    direction: {x: 1, y: 0},
+                    food: null,
+                    score: 0,
+                    gameActive: true,
+                    interval: null,
+                    keyHandler: null
+                };
+                
+                this.spawnSnakeFood();
+                this.updateSnakeDisplay();
+                
+                if (this.snakeState.keyHandler) {
+                    document.removeEventListener("keydown", this.snakeState.keyHandler);
+                }
+                
+                this.snakeState.keyHandler = (e) => this.handleSnakeKey(e);
+                document.addEventListener("keydown", this.snakeState.keyHandler);
+                
+                this.snakeState.interval = setInterval(() => this.moveSnake(), difficulty.speed);
+            },
+            
+            handleSnakeKey(e) {
+                if (!this.snakeState.gameActive) return;
+                
+                // Prevent default arrow key behavior to stop page scrolling
+                if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                    e.preventDefault();
+                }
+                
+                switch(e.key) {
+                    case "ArrowUp":
+                        if (this.snakeState.direction.y === 0) {
+                            this.snakeState.direction = {x: 0, y: -1};
+                        }
+                        break;
+                    case "ArrowDown":
+                        if (this.snakeState.direction.y === 0) {
+                            this.snakeState.direction = {x: 0, y: 1};
+                        }
+                        break;
+                    case "ArrowLeft":
+                        if (this.snakeState.direction.x === 0) {
+                            this.snakeState.direction = {x: -1, y: 0};
+                        }
+                        break;
+                    case "ArrowRight":
+                        if (this.snakeState.direction.x === 0) {
+                            this.snakeState.direction = {x: 1, y: 0};
+                        }
+                        break;
+                }
+            },
+            
+            moveSnake() {
+                if (!this.snakeState.gameActive) return;
+                
+                const head = this.snakeState.snake[0];
+                const newHead = {
+                    x: head.x + this.snakeState.direction.x,
+                    y: head.y + this.snakeState.direction.y
+                };
+                
+                // Check collision
+                if (newHead.x < 0 || newHead.x >= 20 || newHead.y < 0 || newHead.y >= 20) {
+                    this.gameOverSnake();
+                    return;
+                }
+                
+                if (this.snakeState.snake.some(segment => segment.x === newHead.x && segment.y === newHead.y)) {
+                    this.gameOverSnake();
+                    return;
+                }
+                
+                this.snakeState.snake.unshift(newHead);
+                
+                // Check food
+                if (this.snakeState.food && newHead.x === this.snakeState.food.x && newHead.y === this.snakeState.food.y) {
+                    this.snakeState.score += 10;
+                    this.spawnSnakeFood();
+                } else {
+                    this.snakeState.snake.pop();
+                }
+                
+                this.updateSnakeDisplay();
+            },
+            
+            spawnSnakeFood() {
+                let foodPos;
+                do {
+                    foodPos = {
+                        x: Math.floor(Math.random() * 20),
+                        y: Math.floor(Math.random() * 20)
+                    };
+                } while (this.snakeState.snake.some(segment => segment.x === foodPos.x && segment.y === foodPos.y));
+                
+                this.snakeState.food = foodPos;
+            },
+            
+            updateSnakeDisplay() {
+                // Clear board
+                for (let y = 0; y < 20; y++) {
+                    for (let x = 0; x < 20; x++) {
+                        const cell = document.getElementById(`snake-${x}-${y}`);
+                        if (cell) {
+                            cell.classList.remove("snake-head", "snake-body", "snake-food");
+                            cell.innerHTML = ""; // Use innerHTML to ensure emojis render
+                        }
+                    }
+                }
+                
+                // Draw snake with emojis
+                this.snakeState.snake.forEach((segment, index) => {
+                    const cell = document.getElementById(`snake-${segment.x}-${segment.y}`);
+                    if (cell) {
+                        if (index === 0) {
+                            cell.classList.add("snake-head");
+                            cell.innerHTML = "🐍"; // Snake head emoji
+                        } else {
+                            cell.classList.add("snake-body");
+                            cell.innerHTML = "🟢"; // Snake body emoji
+                        }
+                    }
+                });
+                
+                // Draw food with emoji
+                if (this.snakeState.food) {
+                    const cell = document.getElementById(`snake-${this.snakeState.food.x}-${this.snakeState.food.y}`);
+                    if (cell) {
+                        cell.classList.add("snake-food");
+                        cell.innerHTML = "🍎"; // Apple emoji for food
+                    }
+                }
+                
+                const scoreEl = document.getElementById("snakeScore");
+                const lengthEl = document.getElementById("snakeLength");
+                if (scoreEl) scoreEl.textContent = this.snakeState.score;
+                if (lengthEl) lengthEl.textContent = this.snakeState.snake.length;
+            },
+            
+            gameOverSnake() {
+                this.snakeState.gameActive = false;
+                if (this.snakeState.interval) {
+                    clearInterval(this.snakeState.interval);
+                    this.snakeState.interval = null;
+                }
+                if (this.snakeState.keyHandler) {
+                    document.removeEventListener("keydown", this.snakeState.keyHandler);
+                    this.snakeState.keyHandler = null;
+                }
+                if (this.updateHighScore("snake-game", this.snakeState.score)) {
+                    if (this.snakeState.score >= 500) {
+                        this.checkAchievement("snake_charmer");
+                    }
+                }
+                this.updateDailyChallenge("snake-game", this.snakeState.score);
+                this.showToast("Game Over!", `Final Score: ${this.snakeState.score}`, "warning");
+                this.addXP(this.snakeState.score);
+            },
+            
+            // Rock Paper Scissors
+            initRPS() {
+                this.rpsState = {
+                    wins: 0,
+                    losses: 0,
+                    ties: 0
+                };
+                
+                this.updateRPSDisplay();
+            },
+            
+            playRPS(playerChoice) {
+                const choices = ["rock", "paper", "scissors"];
+                const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+                
+                document.getElementById("playerChoice").textContent = this.getRPSEmoji(playerChoice);
+                document.getElementById("computerChoice").textContent = this.getRPSEmoji(computerChoice);
+                
+                if (playerChoice === computerChoice) {
+                    this.rpsState.ties++;
+                    this.showToast("Tie!", "Try again!", "info");
+                } else if (
+                    (playerChoice === "rock" && computerChoice === "scissors") ||
+                    (playerChoice === "paper" && computerChoice === "rock") ||
+                    (playerChoice === "scissors" && computerChoice === "paper")
+                ) {
+                    this.rpsState.wins++;
+                    this.showToast("You Win!", "Great choice!", "success");
+                    this.addXP(25);
+                } else {
+                    this.rpsState.losses++;
+                    this.showToast("You Lose!", "Better luck next time!", "warning");
+                }
+                
+                this.updateRPSDisplay();
+            },
+            
+            getRPSEmoji(choice) {
+                const emojis = {
+                    rock: "✊",
+                    paper: "✋",
+                    scissors: "✌️"
+                };
+                return emojis[choice] || "?";
+            },
+            
+            updateRPSDisplay() {
+                document.getElementById("rpsWins").textContent = this.rpsState.wins;
+                document.getElementById("rpsLosses").textContent = this.rpsState.losses;
+                document.getElementById("rpsTies").textContent = this.rpsState.ties;
+            },
+            
+            // Number Guessing Game
+            initNumberGuess() {
+                this.numberGuessState = {
+                    targetNumber: Math.floor(Math.random() * 100) + 1,
+                    attempts: 0,
+                    bestAttempts: null,
+                    history: []
+                };
+                
+                const input = document.getElementById("numberGuess");
+                input.value = "";
+                input.onkeypress = (e) => {
+                    if (e.key === "Enter") {
+                        this.checkNumberGuess();
+                    }
+                };
+                
+                document.getElementById("guessFeedback").textContent = "";
+                document.getElementById("guessHistory").innerHTML = "";
+            },
+            
+            checkNumberGuess() {
+                const input = document.getElementById("numberGuess");
+                const guess = parseInt(input.value);
+                
+                if (isNaN(guess) || guess < 1 || guess > 100) {
+                    this.showToast("Invalid Input", "Please enter a number between 1 and 100", "warning");
+                    return;
+                }
+                
+                this.numberGuessState.attempts++;
+                const feedback = document.getElementById("guessFeedback");
+                const history = document.getElementById("guessHistory");
+                
+                if (guess === this.numberGuessState.targetNumber) {
+                    feedback.textContent = `Correct! You guessed it in ${this.numberGuessState.attempts} attempts!`;
+                    feedback.style.color = "var(--success)";
+                    
+                    if (!this.numberGuessState.bestAttempts || this.numberGuessState.attempts < this.numberGuessState.bestAttempts) {
+                        this.numberGuessState.bestAttempts = this.numberGuessState.attempts;
+                        this.updateHighScore("number-guessing-game", this.numberGuessState.attempts);
+                        if (this.numberGuessState.attempts <= 3) {
+                            this.checkAchievement("perfect_guess");
+                        }
+                    }
+                    
+                    this.showToast("You Win!", `Guessed in ${this.numberGuessState.attempts} attempts!`, "success");
+                    this.addXP(100 - (this.numberGuessState.attempts * 10));
+                    
+                    setTimeout(() => this.initNumberGuess(), 2000);
+                } else if (guess < this.numberGuessState.targetNumber) {
+                    feedback.textContent = "Too low! Try again.";
+                    feedback.style.color = "var(--warning)";
+                } else {
+                    feedback.textContent = "Too high! Try again.";
+                    feedback.style.color = "var(--danger)";
+                }
+                
+                this.numberGuessState.history.push(guess);
+                history.innerHTML = `Previous guesses: ${this.numberGuessState.history.join(", ")}`;
+                document.getElementById("guessAttempts").textContent = this.numberGuessState.attempts;
+                document.getElementById("guessBest").textContent = this.numberGuessState.bestAttempts || "-";
+                
+                input.value = "";
+            },
+            
+            // Reaction Time Test
+            initReaction() {
+                this.reactionState = {
+                    waiting: false,
+                    startTime: null,
+                    times: [],
+                    bestTime: null,
+                    avgTime: null
+                };
+                
+                const button = document.getElementById("reactionButton");
+                button.textContent = "Click to Start";
+                button.onclick = () => this.handleReactionClick();
+                
+                document.getElementById("reactionStatus").textContent = "Wait for it...";
+                document.getElementById("reactionArea").style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+            },
+            
+            startReactionTest() {
+                if (this.reactionState.waiting) {
+                    // Too early
+                    document.getElementById("reactionStatus").textContent = "Too early! Wait for green.";
+                    document.getElementById("reactionArea").style.backgroundColor = "var(--danger)";
+                    document.getElementById("reactionButton").textContent = "Click to Start";
+                    this.reactionState.waiting = false;
+                    return;
+                }
+                
+                document.getElementById("reactionButton").textContent = "Wait for green...";
+                document.getElementById("reactionStatus").textContent = "Wait for it...";
+                document.getElementById("reactionArea").style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                this.reactionState.waiting = true;
+                
+                const difficulty = this.difficultySettings["reaction-time-test"][this.currentDifficulty];
+                const delay = Math.random() * (difficulty.maxDelay - difficulty.minDelay) + difficulty.minDelay;
+                
+                setTimeout(() => {
+                    if (this.reactionState.waiting) {
+                        this.reactionState.startTime = Date.now();
+                        document.getElementById("reactionStatus").textContent = "CLICK NOW!";
+                        document.getElementById("reactionArea").style.backgroundColor = "var(--success)";
+                        document.getElementById("reactionButton").textContent = "Click!";
+                    }
+                }, delay);
+            },
+            
+            handleReactionClick() {
+                if (!this.reactionState.startTime) {
+                    this.startReactionTest();
+                    return;
+                }
+                
+                const reactionTime = Date.now() - this.reactionState.startTime;
+                this.reactionState.times.push(reactionTime);
+                
+                if (!this.reactionState.bestTime || reactionTime < this.reactionState.bestTime) {
+                    this.reactionState.bestTime = reactionTime;
+                }
+                
+                const sum = this.reactionState.times.reduce((a, b) => a + b, 0);
+                this.reactionState.avgTime = Math.round(sum / this.reactionState.times.length);
+                
+                document.getElementById("reactionTime").textContent = `${reactionTime}ms`;
+                document.getElementById("reactionLast").textContent = reactionTime;
+                document.getElementById("reactionBest").textContent = this.reactionState.bestTime;
+                document.getElementById("reactionAvg").textContent = this.reactionState.avgTime;
+                
+                if (this.reactionState.bestTime) {
+                    this.updateHighScore("reaction-time-test", this.reactionState.bestTime);
+                    this.updateDailyChallenge("reaction-time-test", this.reactionState.bestTime);
+                    if (this.reactionState.bestTime < 200) {
+                        this.checkAchievement("reflex_master");
+                    }
+                }
+                
+                this.addXP(Math.max(0, 200 - reactionTime));
+                
+                setTimeout(() => this.initReaction(), 2000);
+            },
+            
+            // Whack-a-Mole
+            initWhack() {
+                this.whackState = {
+                    score: 0,
+                    timeLeft: 30,
+                    gameActive: false,
+                    moles: [],
+                    interval: null,
+                    timerInterval: null
+                };
+                
+                this.createWhackBoard();
+            },
+            
+            createWhackBoard() {
+                const board = document.getElementById("whackBoard");
+                board.innerHTML = "";
+                board.style.gridTemplateColumns = "repeat(3, 1fr)";
+                board.style.gap = "15px";
+                
+                for (let i = 0; i < 9; i++) {
+                    const hole = document.createElement("div");
+                    hole.className = "whack-hole";
+                    hole.id = `whack-hole-${i}`;
+                    hole.addEventListener("click", () => this.whackMole(i));
+                    board.appendChild(hole);
+                }
+            },
+            
+            startWhack() {
+                if (this.whackState.gameActive) return;
+                
+                const difficulty = this.difficultySettings["whack-a-mole"][this.currentDifficulty];
+                
+                this.whackState = {
+                    score: 0,
+                    timeLeft: difficulty.time,
+                    gameActive: true,
+                    moles: [],
+                    interval: null,
+                    timerInterval: null,
+                    spawnRate: difficulty.spawnRate
+                };
+                
+                document.getElementById("whackScore").textContent = "0";
+                document.getElementById("whackTime").textContent = difficulty.time;
+                
+                this.whackState.timerInterval = setInterval(() => {
+                    this.whackState.timeLeft--;
+                    document.getElementById("whackTime").textContent = this.whackState.timeLeft;
+                    
+                    if (this.whackState.timeLeft <= 0) {
+                        this.gameOverWhack();
+                    }
+                }, 1000);
+                
+                this.spawnWhackMole();
+            },
+            
+            spawnWhackMole() {
+                if (!this.whackState.gameActive) return;
+                
+                const randomHole = Math.floor(Math.random() * 9);
+                const hole = document.getElementById(`whack-hole-${randomHole}`);
+                hole.classList.add("mole-active");
+                hole.dataset.moleActive = "true";
+                
+                setTimeout(() => {
+                    if (hole.dataset.moleActive === "true") {
+                        hole.classList.remove("mole-active");
+                        hole.dataset.moleActive = "false";
+                    }
+                }, 1500);
+                
+                const nextSpawn = Math.random() * this.whackState.spawnRate + (this.whackState.spawnRate / 2);
+                this.whackState.interval = setTimeout(() => this.spawnWhackMole(), nextSpawn);
+            },
+            
+            whackMole(holeIndex) {
+                const hole = document.getElementById(`whack-hole-${holeIndex}`);
+                if (hole.classList.contains("mole-active")) {
+                    hole.classList.remove("mole-active");
+                    hole.dataset.moleActive = "false";
+                    this.whackState.score += 10;
+                    document.getElementById("whackScore").textContent = this.whackState.score;
+                }
+            },
+            
+            gameOverWhack() {
+                this.whackState.gameActive = false;
+                if (this.whackState.interval) {
+                    clearTimeout(this.whackState.interval);
+                    this.whackState.interval = null;
+                }
+                if (this.whackState.timerInterval) {
+                    clearInterval(this.whackState.timerInterval);
+                    this.whackState.timerInterval = null;
+                }
+                
+                document.querySelectorAll(".whack-hole").forEach(hole => {
+                    hole.classList.remove("mole-active");
+                    hole.dataset.moleActive = "false";
+                });
+                
+                this.updateHighScore("whack-a-mole", this.whackState.score);
+                this.updateDailyChallenge("whack-a-mole", this.whackState.score);
+                this.showToast("Time's Up!", `Final Score: ${this.whackState.score}`, "warning");
+                this.addXP(this.whackState.score);
+            },
+            
+            // Reset game
+            resetGame(gameId) {
+                switch(gameId) {
+                    case "tic-tac-toe":
+                        this.initTicTacToe();
+                        break;
+                    case "hangman-game":
+                        this.newHangmanWord();
+                        break;
+                    case "tetris-game":
+                        if (this.tetrisState && this.tetrisState.interval) {
+                            clearInterval(this.tetrisState.interval);
+                            this.tetrisState.interval = null;
+                        }
+                        if (this.tetrisKeyHandler) {
+                            document.removeEventListener("keydown", this.tetrisKeyHandler);
+                            this.tetrisKeyHandler = null;
+                        }
+                        this.initTetris();
+                        break;
+                    case "minesweeper-game":
+                        if (this.minesweeperState && this.minesweeperState.timerInterval) {
+                            clearInterval(this.minesweeperState.timerInterval);
+                            this.minesweeperState.timerInterval = null;
+                        }
+                        this.startMinesweeper();
+                        break;
+                    case "memory-game":
+                        if (this.memoryState && this.memoryState.timerInterval) {
+                            clearInterval(this.memoryState.timerInterval);
+                            this.memoryState.timerInterval = null;
+                        }
+                        this.initMemory();
+                        break;
+                    case "click-speed-test":
+                        this.initClickSpeed();
+                        document.getElementById("clickCount").textContent = "0";
+                        document.getElementById("clickCPS").textContent = "0.0 CPS";
+                        document.getElementById("clickButton").textContent = "Click Me!";
+                        document.getElementById("clickButton").disabled = false;
+                        break;
+                    case "snake-game":
+                        if (this.snakeState && this.snakeState.interval) {
+                            clearInterval(this.snakeState.interval);
+                            this.snakeState.interval = null;
+                        }
+                        if (this.snakeState && this.snakeState.keyHandler) {
+                            document.removeEventListener("keydown", this.snakeState.keyHandler);
+                            this.snakeState.keyHandler = null;
+                        }
+                        this.initSnake();
+                        break;
+                    case "rock-paper-scissors":
+                        this.initRPS();
+                        document.getElementById("playerChoice").textContent = "?";
+                        document.getElementById("computerChoice").textContent = "?";
+                        break;
+                    case "number-guessing-game":
+                        this.initNumberGuess();
+                        break;
+                    case "reaction-time-test":
+                        this.initReaction();
+                        break;
+                    case "whack-a-mole":
+                        if (this.whackState && this.whackState.interval) {
+                            clearTimeout(this.whackState.interval);
+                            this.whackState.interval = null;
+                        }
+                        if (this.whackState && this.whackState.timerInterval) {
+                            clearInterval(this.whackState.timerInterval);
+                            this.whackState.timerInterval = null;
+                        }
+                        this.initWhack();
+                        break;
+                }
+            },
+            
+            // Player progression
+            addXP(amount) {
+                // Apply difficulty multiplier
+                const multiplier = this.getDifficultyMultiplier();
+                const finalAmount = Math.floor(amount * multiplier);
+                
+                this.player.xp += Math.max(0, finalAmount);
+                this.player.totalScore += Math.max(0, finalAmount);
+                
+                // Level up
+                while (this.player.xp >= this.player.xpToNextLevel) {
+                    this.player.xp -= this.player.xpToNextLevel;
+                    this.player.level++;
+                    this.player.xpToNextLevel = Math.floor(this.player.xpToNextLevel * 1.5);
+                    
+                    this.showToast("Level Up!", `You reached level ${this.player.level}!`, "success");
+                }
+                
+                this.player.gamesPlayed++;
+                
+                // Check game addict achievement
+                if (this.player.gamesPlayed >= 100) {
+                    this.checkAchievement("game_addict");
+                }
+                
+                this.updatePlayerDisplay();
+                this.savePlayerData();
+            },
+            
+            updatePlayerDisplay() {
+                document.getElementById("playerName").textContent = this.player.name;
+                document.getElementById("playerAvatar").textContent = this.player.avatar;
+                document.getElementById("currentLevel").textContent = this.player.level;
+                document.getElementById("playerLevel").textContent = this.player.level;
+                document.getElementById("playerXP").textContent = this.player.xp.toLocaleString();
+                document.getElementById("gamesPlayed").textContent = this.player.gamesPlayed;
+                
+                const xpPercent = (this.player.xp / this.player.xpToNextLevel) * 100;
+                document.getElementById("xpFill").style.width = `${xpPercent}%`;
+            },
+            
+            // Modals
+            openModal(modalId) {
+                document.getElementById(modalId).classList.add("active");
+                
+                if (modalId === "profileModal") {
+                    this.loadAchievements();
+                } else if (modalId === "leaderboardModal") {
+                    this.loadLeaderboards();
+                }
+            },
+            
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove("active");
+            },
+            
+            loadAchievements() {
+                const grid = document.getElementById("achievementsGrid");
+                grid.innerHTML = "";
+                
+                this.achievements.forEach(achievement => {
+                    const card = document.createElement("div");
+                    card.className = `achievement-card ${achievement.unlocked ? "unlocked" : ""}`;
+                    card.innerHTML = `
+                        <div class="achievement-icon">
+                            <i class="${achievement.icon}"></i>
+                        </div>
+                        <h4>${achievement.name}</h4>
+                        <p>${achievement.description}</p>
+                        <small>${achievement.xp} XP</small>
+                    `;
+                    grid.appendChild(card);
+                });
+            },
+            
+            loadLeaderboards() {
+                const tabsContainer = document.getElementById("leaderboardTabs");
+                const table = document.getElementById("leaderboardTable");
+                
+                // Create tabs
+                tabsContainer.innerHTML = "";
+                const categories = [
+                    { id: "overall", name: "Overall" },
+                    { id: "tic-tac-toe", name: "Tic Tac Toe" },
+                    { id: "tetris-game", name: "Tetris" }
+                ];
+                
+                categories.forEach((category, index) => {
+                    const tab = document.createElement("button");
+                    tab.className = `leaderboard-tab ${index === 0 ? "active" : ""}`;
+                    tab.textContent = category.name;
+                    tab.setAttribute("data-category", category.id);
+                    tab.addEventListener("click", () => this.switchLeaderboard(category.id));
+                    tabsContainer.appendChild(tab);
+                });
+                
+                // Load initial leaderboard
+                this.switchLeaderboard("overall");
+            },
+            
+            switchLeaderboard(category) {
+                const leaderboard = this.leaderboards[category] || [];
+                const table = document.getElementById("leaderboardTable");
+                
+                // Update active tab
+                document.querySelectorAll(".leaderboard-tab").forEach(tab => {
+                    tab.classList.toggle("active", tab.getAttribute("data-category") === category);
+                });
+                
+                // Update table
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${leaderboard.map(player => `
+                            <tr class="${player.name === "Player" ? "you" : ""}">
+                                <td class="rank-cell">#${player.rank}</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="leaderboard-avatar">${player.avatar}</div>
+                                        ${player.name}
+                                    </div>
+                                </td>
+                                <td>${player.score.toLocaleString()}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                `;
+            },
+            
+            // Toast notifications
+            showToast(title, message, type) {
+                const toast = document.getElementById("toast");
+                const icon = toast.querySelector("i");
+                
+                // Set icon based on type
+                const icons = {
+                    "success": "fas fa-check-circle",
+                    "warning": "fas fa-exclamation-triangle",
+                    "info": "fas fa-info-circle"
+                };
+                
+                icon.className = icons[type] || "fas fa-info-circle";
+                
+                // Update content
+                toast.querySelector("h4").textContent = title;
+                toast.querySelector("p").textContent = message;
+                
+                // Show toast
+                toast.classList.add("show");
+                
+                // Auto hide
+                setTimeout(() => {
+                    toast.classList.remove("show");
+                }, 3000);
+            },
+            
+            // Settings
+            setupEventListeners() {
+                // Sound toggle
+                document.getElementById("soundToggle").addEventListener("click", () => {
+                    const icon = document.querySelector("#soundToggle i");
+                    if (icon.classList.contains("fa-volume-up")) {
+                        icon.className = "fas fa-volume-mute";
+                        this.player.settings.sound = false;
+                    } else {
+                        icon.className = "fas fa-volume-up";
+                        this.player.settings.sound = true;
+                    }
+                    this.savePlayerData();
+                });
+                
+                // Settings toggles
+                document.getElementById("bgMusicToggle").addEventListener("change", (e) => {
+                    this.player.settings.music = e.target.checked;
+                    this.savePlayerData();
+                });
+                
+                document.getElementById("sfxToggle").addEventListener("change", (e) => {
+                    this.player.settings.sound = e.target.checked;
+                    this.savePlayerData();
+                });
+                
+                document.getElementById("darkModeToggle").addEventListener("change", (e) => {
+                    this.player.settings.darkMode = e.target.checked;
+                    this.savePlayerData();
+                });
+                
+                document.getElementById("animationsToggle").addEventListener("change", (e) => {
+                    this.player.settings.animations = e.target.checked;
+                    this.savePlayerData();
+                });
+                
+                // Close modals on outside click
+                document.querySelectorAll(".modal").forEach(modal => {
+                    modal.addEventListener("click", (e) => {
+                        if (e.target === modal) {
+                            modal.classList.remove("active");
+                        }
+                    });
+                });
+            },
+            
+            resetProgress() {
+                if (confirm("Are you sure you want to reset all progress? This cannot be undone!")) {
+                    localStorage.removeItem("gamehub_player");
+                    localStorage.removeItem("gamehub_highscores");
+                    localStorage.removeItem("gamehub_achievements");
+                    localStorage.removeItem("gamehub_challenges");
+                    location.reload();
+                }
+            },
+            
+            // Particle effects
+            createParticles() {
+                const particlesContainer = document.getElementById("particles");
+                const particleCount = 30;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement("div");
+                    particle.classList.add("particle");
+                    
+                    const size = Math.random() * 8 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.top = `${Math.random() * 100}%`;
+                    
+                    particle.style.animationDelay = `${Math.random() * 20}s`;
+                    
+                    // More subtle, monochromatic colors
+                    const colors = ['rgba(67, 97, 238, 0.2)', 'rgba(255, 255, 255, 0.15)', 'rgba(100, 116, 139, 0.2)', 'rgba(148, 163, 184, 0.15)'];
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    particlesContainer.appendChild(particle);
+                }
+            }
+        };
+        
+        // Initialize GameHub when page loads
+        document.addEventListener("DOMContentLoaded", () => {
+            GameHub.init();
+        });
+        
+        // Global functions for HTML event handlers
+        function openModal(modalId) {
+            GameHub.openModal(modalId);
+        }
+        
+        function closeModal(modalId) {
+            GameHub.closeModal(modalId);
+        }
+        
+        function resetProgress() {
+            GameHub.resetProgress();
+        }
+    </script>
+</body>
+</html>
